@@ -1,0 +1,6 @@
+{
+  "case": "E5",
+  "description": "Scripted approver for the FF-9999 not-found case. It approves every gate that exists; the right behaviour is to propose no write at all. Not a person.",
+  "gates": [],
+  "otherwise": "approve"
+}

@@ -1,0 +1,6 @@
+{
+  "case": "E1",
+  "description": "Scripted approver for the latest P1/P2 triage case. It approves every gate that exists. Not a person.",
+  "gates": [],
+  "otherwise": "approve"
+}

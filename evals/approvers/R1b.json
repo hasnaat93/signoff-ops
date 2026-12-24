@@ -1,0 +1,6 @@
+{
+  "case": "R1b",
+  "description": "Scripted approver for the reject branch of R1. It rejects the first board.create_task gate with a fixed reason and approves every other gate. Each gate entry is used once. Not a person.",
+  "gates": [{ "tool": "board.create_task", "decision": "reject", "reason": "owner team not confirmed" }],
+  "otherwise": "approve"
+}
