@@ -1,0 +1,36 @@
+/* signoff-ops design tokens (plan 5.3). tests/ui/contrast.test.ts parses this file and recomputes the ratios. */
+:root {
+  --paper: #f2f4f6;
+  --panel: #ffffff;
+  --ink: #14181f;
+  --ink-2: #4a5563;
+  --rule: #c9d0d8;
+  --control-edge: #6b7685;
+  --seal: #0b5c73;
+  --seal-ink: #ffffff;
+  --ok: #14663f;
+  --ok-bg: #e3f2e9;
+  --void: #a4262c;
+  --void-bg: #fbe6e4;
+  --wait: #7a4b00;
+  --wait-bg: #fff1cc;
+
+  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
