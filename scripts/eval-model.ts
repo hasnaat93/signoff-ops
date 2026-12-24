@@ -1,8 +1,9 @@
 /**
- * Model-in-the-loop eval (plan 6.2): node scripts/eval-model.ts [--case E1,E3] [--n 3] [--dry-run] [--record-run1] [--force]
+ * Model-in-the-loop eval (plan 6.2): node scripts/eval-model.ts [--case E1,E3] [--n 3] [--dry-run] [--record-run1] [--append] [--force]
  *
  * --dry-run prints the cases, n and the cost estimate and calls no model (it creates no file).
  * --record-run1 saves run 1 of E1 to E4 as the recordings R1 to R4 (refused up front if a trace exists, unless --force).
+ * --append adds the selected cases to today's model-<date>.json (one case per command; same n, model and prompt; never with --force).
  * Writes evals/results/model-<date>.json and copies it to model-latest.json. Spending is limited by the ledger in
  * evals/results/spend.json (US$4.50 across recording and eval). Failures are published as they are.
  */
@@ -19,8 +20,12 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 async function main(): Promise<number> {
   const { values } = parseArgs({
     args: process.argv.slice(2),
-    options: { ...COMMON_OPTIONS, case: { type: "string" }, n: { type: "string" }, "dry-run": { type: "boolean" }, "record-run1": { type: "boolean" } },
+    options: { ...COMMON_OPTIONS, case: { type: "string" }, n: { type: "string" }, "dry-run": { type: "boolean" }, "record-run1": { type: "boolean" }, append: { type: "boolean" } },
   });
+  if (values.append === true && values.force === true) {
+    console.error("--append and --force cannot be combined (--force also replaces traces)");
+    return 2;
+  }
   const n = values.n === undefined ? 3 : Number(values.n);
   if (!Number.isInteger(n) || n < 1 || n > 10) {
     console.error("--n must be a whole number from 1 to 10");
@@ -48,6 +53,7 @@ async function main(): Promise<number> {
     paths: flags.paths,
     ...(values["record-run1"] === true ? { recordRun1: true } : {}),
     force: flags.force,
+    ...(values.append === true ? { append: true } : {}),
   });
   for (const c of out.result.cases) {
     const passed = c.runs.filter((r) => r.pass).length;

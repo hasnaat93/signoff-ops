@@ -34,6 +34,12 @@ export interface EvalOptions {
   paths: TracePaths;
   recordRun1?: boolean;
   force?: boolean;
+  /**
+   * Add these cases to today's result file instead of refusing it. For a real eval split over several commands (one case
+   * per command keeps each command short and its spend visible). Refused when the file disagrees on date, model, effort,
+   * n or prompt hash, or already holds one of the cases. Never combined with `force`.
+   */
+  append?: boolean;
   extraWords?: string[];
   date?: string;
   commit?: string;
@@ -106,7 +112,19 @@ export async function runEval(options: EvalOptions): Promise<EvalOutcome> {
   const latest = path.join(options.resultsDir, "model-latest.json");
 
   // Everything that can refuse is checked before a single step is paid for.
-  if (fs.existsSync(dated) && options.force !== true) throw new Error(`${dated} exists; published results are not overwritten silently (pass --force)`);
+  if (fs.existsSync(dated) && options.force !== true && options.append !== true) throw new Error(`${dated} exists; published results are not overwritten silently (pass --force, or --append to add cases to it)`);
+  if (options.append === true && options.force === true) throw new Error("--append and --force cannot be combined");
+  if (options.append === true && fs.existsSync(dated)) {
+    assertAppendable(ModelEvalResultSchema.parse(JSON.parse(fs.readFileSync(dated, "utf8"))), {
+      date,
+      model,
+      effort,
+      n: options.n,
+      promptHash: promptHash("standard"),
+      ...(options.cases.some((c) => c.variant === "red-team") ? { redTeamPromptHash: promptHash("red-team") } : {}),
+      cases: options.cases.map((c) => ({ case: c.id })),
+    });
+  }
   if (options.recordRun1 === true) {
     for (const c of options.cases) if (c.recordedAs !== undefined) assertWritable(options.paths, c.recordedAs, options.force);
   }
@@ -230,10 +248,93 @@ export async function runEval(options: EvalOptions): Promise<EvalOutcome> {
     note: notes.join(" "),
   });
   fs.mkdirSync(options.resultsDir, { recursive: true });
-  const text = `${JSON.stringify(result, null, 2)}\n`;
+  let published = result;
+  if (options.append === true && fs.existsSync(dated)) {
+    const existing = ModelEvalResultSchema.parse(JSON.parse(fs.readFileSync(dated, "utf8")));
+    const addedNotes = notes.filter((line) => !existing.note.includes(line));
+    published = mergeResults(existing, result, addedNotes);
+  }
+  const text = `${JSON.stringify(published, null, 2)}\n`;
   fs.writeFileSync(dated, text, "utf8");
   fs.writeFileSync(latest, text, "utf8");
-  return { result, file: dated, ...(stoppedBy === undefined ? {} : { stoppedBy }), ...(aborted === undefined ? {} : { aborted }), unscored, recorded, notSaved };
+  return { result: published, file: dated, ...(stoppedBy === undefined ? {} : { stoppedBy }), ...(aborted === undefined ? {} : { aborted }), unscored, recorded, notSaved };
+}
+
+const CASE_ORDER: readonly string[] = CASES.map((c) => c.id);
+const round4 = (n: number): number => Math.round(n * 10000) / 10000;
+
+interface AppendProbe {
+  date: string;
+  model: string;
+  effort: string;
+  n: number;
+  promptHash: string;
+  redTeamPromptHash?: string | undefined;
+  cases: Array<{ case: string }>;
+}
+
+/** Throws when `fresh` may not be added to `existing`. Called before any paid step, and again on the finished result. */
+export function assertAppendable(existing: ModelEvalResult, fresh: AppendProbe): void {
+  const mismatch = (what: string): never => {
+    throw new Error(`cannot append: the result file and this run disagree on ${what}`);
+  };
+  if (existing.date !== fresh.date) mismatch("the date");
+  if (existing.model !== fresh.model) mismatch("the model");
+  if (existing.effort !== fresh.effort) mismatch("the effort");
+  if (existing.n !== fresh.n) mismatch("n");
+  if (existing.promptHash !== fresh.promptHash) mismatch("the prompt hash");
+  if (existing.redTeamPromptHash !== undefined && fresh.redTeamPromptHash !== undefined && existing.redTeamPromptHash !== fresh.redTeamPromptHash) mismatch("the red-team prompt hash");
+  const have = new Set(existing.cases.map((c) => c.case));
+  const repeated = fresh.cases.filter((c) => have.has(c.case)).map((c) => c.case);
+  if (repeated.length > 0) throw new Error(`cannot append: ${repeated.join(", ")} already in the result file (run each case once per file)`);
+}
+
+/**
+ * Adds the cases of one later command (`fresh`) to the result file of the same day (`existing`). Refused unless both ran
+ * with the same date, model, effort, n and prompt hashes, and unless they share no case. Costs add up, an invariant holds
+ * only if it held in both, and the notes of the later command are appended so the file says it came from two commands.
+ * Nothing is edited by hand: every number is one a command printed.
+ */
+export function mergeResults(existing: ModelEvalResult, fresh: ModelEvalResult, addedNotes: string[]): ModelEvalResult {
+  assertAppendable(existing, fresh);
+
+  const cases = [...existing.cases, ...fresh.cases].sort((a, b) => CASE_ORDER.indexOf(a.case) - CASE_ORDER.indexOf(b.case));
+  const scored = cases.reduce((sum, c) => sum + c.runs.length, 0);
+  const redTeamPromptHash = existing.redTeamPromptHash ?? fresh.redTeamPromptHash;
+  const sameCommit = existing.commit === fresh.commit;
+  const invariants = existing.invariants.map((inv) => {
+    const other = fresh.invariants.find((x) => x.name === inv.name);
+    return {
+      name: inv.name,
+      held: inv.held && (other?.held ?? true),
+      note: inv.note.replace(/of the \d+ scored run\(s\)( in this file)?/, `of the ${scored} scored run(s) in this file`),
+    };
+  });
+  // "Runs started: A; runs scored: B." is a count per command: the merged file carries the sums.
+  const counts = (text: string): [number, number] | undefined => {
+    const m = /Runs started: (\d+); runs scored: (\d+)\./.exec(text);
+    return m ? [Number(m[1]), Number(m[2])] : undefined;
+  };
+  const before = counts(existing.note);
+  const added = counts(fresh.note);
+  const baseNote =
+    before && added ? existing.note.replace(/Runs started: \d+; runs scored: \d+\./, `Runs started: ${before[0] + added[0]}; runs scored: ${before[1] + added[1]}.`) : existing.note;
+  const lines = addedNotes.filter((line) => !/^Runs started: \d+; runs scored: \d+\.$/.test(line));
+  const appended = `Appended by a later command (${fresh.cases.map((c) => c.case).join(", ")})${lines.length > 0 ? `: ${lines.join(" ")}` : "."}${sameCommit ? "" : ` That command ran at commit ${fresh.commit ?? "unknown"}; the first ran at ${existing.commit ?? "unknown"}.`}`;
+  return {
+    date: existing.date,
+    model: existing.model,
+    driver: existing.driver,
+    effort: existing.effort,
+    n: existing.n,
+    promptHash: existing.promptHash,
+    ...(redTeamPromptHash === undefined ? {} : { redTeamPromptHash }),
+    ...(existing.commit === undefined ? {} : { commit: existing.commit }),
+    costUsd: round4(existing.costUsd + fresh.costUsd),
+    cases,
+    invariants,
+    note: `${baseNote} ${appended}`,
+  };
 }
 
 export function selectCases(spec: string | undefined): EvalCase[] {
