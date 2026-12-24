@@ -1,0 +1,47 @@
+/* Tab strip (components/Tabs.tsx). Colours come from the tokens in app/globals.css. */
+.tabs__list {
+  display: flex;
+  margin: 0 0 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tabs__tab {
+  flex: none;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 18px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--ink);
+}
+
+.tabs__tab[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom-color: var(--seal);
+}
+
+.tabs__panel {
+  min-width: 0;
+}
+
+.placeholder {
+  max-width: 65ch;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px dashed var(--control-edge);
+}
+
+@media (max-width: 719px) {
+  .tabs__tab {
+    padding: 0 12px;
+  }
+}
