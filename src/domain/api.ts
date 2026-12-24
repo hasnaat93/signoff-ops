@@ -98,6 +98,7 @@ export type ProbeRequest = z.infer<typeof ProbeRequestSchema>;
 
 export interface ProbeResponse {
   decision: "allow" | "approval" | "deny";
+  /** a policy rule id, or `invalid_args` (the discovered schema refused arguments the policy accepted) */
   rule?: string;
   reasons: string[];
   warnings: { rule: string; message: string }[];
@@ -105,6 +106,8 @@ export interface ProbeResponse {
   hash?: string;
   /** reads only: bounded, redacted result text */
   result?: unknown;
+  /** reads only: the result was cut to the row and size caps */
+  truncated?: boolean;
 }
 
 export const VerifyRequestSchema = z.object({ journal: z.array(z.unknown()).max(MAX_JOURNAL_ENTRIES + 50) });

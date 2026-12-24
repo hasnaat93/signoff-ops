@@ -1,49 +1,50 @@
-/** GET /api/catalog: the memoised discovered catalog (plan 3.4a, AC-24 cache counter). */
-import { createInMemoryHost } from "../host/mcp-host.ts";
-import { policy } from "../host/policy-config.ts";
+/**
+ * GET /api/catalog (plan 3.4a, 5.2 Policy tab): the memoised discovered catalog plus the public policy.
+ * The cache lives in instance.ts; the names below are kept so the run handler and older tests import from here.
+ */
+import type { Policy } from "../host/policy-config.ts";
 import type { Catalog } from "../host/types.ts";
-import { EffectsLedger } from "../world/world.ts";
-import { getWorld } from "../world/generate.ts";
 import { errorResponse, guardAndRead, jsonResponse } from "./http.ts";
+import { catalogBuildCount, getCatalogCached, getPolicy, resetCatalogCache } from "./instance.ts";
 
-let cached: Promise<Catalog> | undefined;
-let builds = 0;
+export { catalogBuildCount, resetCatalogCache };
+export const getCachedCatalog = getCatalogCached;
 
 /**
- * The discovered catalog, built once per instance by running `tools/list` against fresh servers over in-memory
- * transport. A failed discovery is not remembered. The run handler passes this to the host as `knownCatalog`.
+ * What the Policy tab shows. Everything in policy.json is public, so this is the file itself with the secret pattern
+ * split into source and flags (the page shows both). Nothing here is secret: it is the same text as the repository.
  */
-export function getCachedCatalog(): Promise<Catalog> {
-  cached ??= (async () => {
-    builds += 1;
-    const host = await createInMemoryHost({ context: { world: getWorld(), ledger: new EffectsLedger() }, policy });
-    try {
-      return await host.catalog();
-    } finally {
-      await host.close();
-    }
-  })().catch((err: unknown) => {
-    cached = undefined;
-    throw err;
-  });
-  return cached;
+export interface PublicPolicy {
+  version: number;
+  limits: Policy["limits"];
+  channels: string[];
+  escalation: Policy["escalation"];
+  freeText: { maxLength: number; denyPattern: string };
+  secretDeny: { source: string; flags: string };
+  tools: Policy["tools"];
 }
 
-/** How many discovery rounds this process ran (tests compare deltas). */
-export function catalogBuildCount(): number {
-  return builds;
+export function publicPolicy(p: Policy = getPolicy()): PublicPolicy {
+  return {
+    version: p.version,
+    limits: p.limits,
+    channels: p.channels,
+    escalation: p.escalation,
+    freeText: { maxLength: p.freeText.maxLength, denyPattern: p.freeText.denyPattern },
+    secretDeny: { source: p.secretDeny, flags: p.secretDenyFlags },
+    tools: p.tools,
+  };
 }
 
-/** Test helper: forget the cached catalog. */
-export function resetCatalogCache(): void {
-  cached = undefined;
-}
+/** Response body: the discovered catalog fields (`servers`, `tools`) plus `policy`. */
+export type CatalogResponse = Catalog & { policy: PublicPolicy };
 
 export async function handleCatalog(req: Request): Promise<Response> {
   const read = await guardAndRead(req);
   if ("res" in read) return read.res;
   try {
-    return jsonResponse(200, await getCachedCatalog());
+    const body: CatalogResponse = { ...(await getCatalogCached()), policy: publicPolicy() };
+    return jsonResponse(200, body);
   } catch {
     return errorResponse("internal", "Tool discovery failed.");
   }
