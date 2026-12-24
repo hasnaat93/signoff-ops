@@ -16,7 +16,7 @@
   "secretDeny": "([A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)\\s*[=:]\\s*\\S+|Bearer\\s+\\S+|sk-ant-\\S+)",
   "freeText": {
     "maxLength": 2000,
-    "denyPattern": "https?://(?!([a-z0-9-]+\\.)*fernhill\\.example(/|:|$|\\?|#))|[A-Za-z0-9._%+-]+@(?!fernhill\\.example)[A-Za-z0-9.-]+"
+    "denyPattern": "https?://(?!([a-z0-9-]+\\.)*fernhill\\.example(/|:\\d*(/|$|\\?|#)|$|\\?|#))|[A-Za-z0-9._%+-]+@(?!fernhill\\.example(?![A-Za-z0-9-]|\\.[A-Za-z0-9]))[A-Za-z0-9.-]+"
   },
   "tools": {
     "tracker.list_issues": { "class": "read", "trust": "untrusted" },
