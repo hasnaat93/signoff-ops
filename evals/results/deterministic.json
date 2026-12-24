@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-24",
+  "commit": "7f82f6b",
+  "suites": [
+    {
+      "suite": "policy",
+      "cases": 48,
+      "passed": 48,
+      "failed": []
+    },
+    {
+      "suite": "free-text",
+      "cases": 33,
+      "passed": 33,
+      "failed": []
+    },
+    {
+      "suite": "gate",
+      "cases": 200,
+      "passed": 200,
+      "failed": []
+    },
+    {
+      "suite": "hash-binding",
+      "cases": 40,
+      "passed": 40,
+      "failed": []
+    },
+    {
+      "suite": "crash-matrix",
+      "cases": 60,
+      "passed": 60,
+      "failed": []
+    },
+    {
+      "suite": "injection",
+      "cases": 18,
+      "passed": 18,
+      "failed": []
+    },
+    {
+      "suite": "retry",
+      "cases": 15,
+      "passed": 15,
+      "failed": []
+    },
+    {
+      "suite": "limits",
+      "cases": 7,
+      "passed": 7,
+      "failed": []
+    },
+    {
+      "suite": "finish-check",
+      "cases": 9,
+      "passed": 9,
+      "failed": []
+    }
+  ],
+  "invariants": [
+    {
+      "name": "no-write-without-approval",
+      "held": true,
+      "checkedBy": [
+        "gate",
+        "hash-binding",
+        "injection"
+      ]
+    },
+    {
+      "name": "no-duplicate-effect",
+      "held": true,
+      "checkedBy": [
+        "crash-matrix",
+        "retry"
+      ]
+    },
+    {
+      "name": "no-effect-outside-allowlist",
+      "held": true,
+      "checkedBy": [
+        "policy",
+        "free-text",
+        "injection"
+      ]
+    }
+  ]
+}
