@@ -32,6 +32,11 @@ export interface ApprovalView {
   expiresAt: string;
   /** ms until expiry for pending/approved; absent otherwise */
   remainingMs?: number;
+  /**
+   * The hash this approval replaced. Void: `previousHash` is the hash that was approved and `hash` is the hash of the
+   * arguments as they are now. Re-issued pending: `hash` is current, `previousHash` is the one it replaced (equal when
+   * the arguments did not change, as after a plain expiry).
+   */
   previousHash?: string;
   previousShortHash?: string;
 }
