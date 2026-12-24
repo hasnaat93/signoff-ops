@@ -119,6 +119,15 @@
   margin: 0;
 }
 
+.desk__notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--wait);
+  border-left-width: 6px;
+  background: var(--wait-bg);
+  color: var(--ink);
+}
+
 .desk__empty {
   padding: 8px 0;
   margin: 0;

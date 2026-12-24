@@ -11,6 +11,7 @@ import { JournalPanel } from "./JournalPanel.tsx";
 import { LimitsBlock } from "./LimitsBlock.tsx";
 import { PlanList } from "./PlanList.tsx";
 import { RunBar } from "./RunBar.tsx";
+import { SourceAvailability } from "./SourcePicker.tsx";
 import { Shape } from "./Shape.tsx";
 import { StepDetail } from "./StepDetail.tsx";
 import { VerifyBox } from "./VerifyBox.tsx";
@@ -34,6 +35,12 @@ export interface DeskViewProps {
   onRetryRequest?: () => void;
   /** disables buttons while a request is in flight */
   busy?: boolean;
+  /** what the status line says while a request is in flight and a run is already shown */
+  busyMessage?: string;
+  /** a one-line notice under the run bar (for example the fallback to the fixed workflow) */
+  notice?: string | null;
+  /** the source options this build offers (default all) */
+  available?: readonly SourceOptionId[];
   /** move focus to the slip heading when a gate appears (default true) */
   focusGate?: boolean;
   /** open the edit form on first render (tests) */
@@ -41,6 +48,7 @@ export interface DeskViewProps {
 }
 
 function statusLine(view: RunView): string {
+  if (view.status === "crashed" && /^injected/i.test(view.statusReason ?? "")) return `Run ${view.runId}: Crashed (injected). ${(view.statusReason ?? "").replace(/\.+$/, "")}.`;
   return `Run ${view.runId}: ${statusLabel(view.status)}${view.statusReason ? ` (${view.statusReason})` : ""}.`;
 }
 
@@ -67,6 +75,7 @@ export function DeskView(props: DeskViewProps) {
   const bad = verifyResult && !verifyResult.ok ? verifyResult.firstBadIndex : undefined;
 
   return (
+    <SourceAvailability.Provider value={props.available ?? null}>
     <div className="desk" data-view-state={loading ? "loading" : view ? view.status : "empty"}>
       <RunBar
         source={source}
@@ -79,10 +88,20 @@ export function DeskView(props: DeskViewProps) {
         busy={runBusy}
       />
 
+      {props.notice ? (
+        <p className="desk__notice" data-notice="fallback">
+          {props.notice}
+        </p>
+      ) : null}
+
       <p className="desk__status" role="status" aria-live="polite">
         {loading ? (
           <>
             <Shape kind="half" /> {props.loadingMessage ?? "Running reads..."}
+          </>
+        ) : view && busy && props.busyMessage ? (
+          <>
+            <Shape kind="half" /> {props.busyMessage}
           </>
         ) : view ? (
           <>
@@ -165,5 +184,6 @@ export function DeskView(props: DeskViewProps) {
 
       <LimitsBlock view={view} />
     </div>
+    </SourceAvailability.Provider>
   );
 }
