@@ -40,6 +40,11 @@ export const RunActionSchema = z.discriminatedUnion("action", [
     /** for edit: the full replacement arguments */
     args: z.record(z.string(), z.unknown()).optional(),
     reason: z.string().max(300).optional(),
+    /**
+     * approve / edit only: record the approval but do NOT send yet. The step stays `approved` (unsent, TTL applies);
+     * the visitor can then press "Tamper after approval" or send with `advance`. Without `hold`, the server sends at once.
+     */
+    hold: z.boolean().optional(),
   }),
   z.object({ action: z.literal("reissue"), stepId: z.string().max(16) }),
   z.object({ action: z.literal("arm_crash"), point: z.enum(CRASH_POINTS) }),

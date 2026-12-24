@@ -49,6 +49,8 @@ export interface GateView {
   canApprove: boolean;
   canEdit: boolean;
   canReject: boolean;
+  /** "Approve and hold" is offered (approve without sending, so the visitor can tamper or let the TTL run) */
+  canHold: boolean;
   /** "Request approval again" is offered */
   canReissue: boolean;
   /** recorded runs prefill a read-only reject reason */
