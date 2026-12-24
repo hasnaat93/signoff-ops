@@ -49,7 +49,7 @@ export interface DriverStep {
   /** new cursor value; the engine stores it in state.cursor */
   cursor?: number;
   /** step ended with a named outcome and no tools run */
-  outcome?: "refusal" | "max_tokens" | "schema_enforcement_failed";
+  outcome?: "refusal" | "max_tokens" | "schema_enforcement_failed" | "unsupported_stop";
   /** replay: a tool result hash differs from the recording */
   diverged?: DivergedInfo;
   /** replay: stop the run with a named status */

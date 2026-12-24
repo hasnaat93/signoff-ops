@@ -1,0 +1,69 @@
+{
+  "steps": [
+    {
+      "ref": "s1",
+      "kind": "read",
+      "tool": "tracker.list_issues",
+      "description": "List open issues at or above the requested severity, newest first",
+      "skipIfPresent": "request#/issueId",
+      "onMissing": "stop",
+      "args": {
+        "status": "open",
+        "min_severity": { "$ref": "request#/severity" },
+        "sort": "opened_desc",
+        "limit": 5
+      }
+    },
+    {
+      "ref": "s2",
+      "kind": "read",
+      "tool": "tracker.get_issue",
+      "description": "Read the issue and its comments",
+      "onMissing": "stop",
+      "args": { "id": { "$ref": ["request#/issueId", "s1#/issues/0/id"] } }
+    },
+    {
+      "ref": "s3",
+      "kind": "read",
+      "tool": "tracker.search_docs",
+      "description": "Search the runbooks for the issue title",
+      "onMissing": "stop",
+      "args": { "query": { "$text": "search.query" }, "limit": 3 }
+    },
+    {
+      "ref": "s4",
+      "kind": "read",
+      "tool": "board.search_tasks",
+      "description": "Search the board for an existing task",
+      "onMissing": "stop",
+      "args": { "query": { "$text": "search.query" }, "limit": 5 }
+    },
+    {
+      "ref": "s5",
+      "kind": "write",
+      "tool": "board.create_task",
+      "description": "Propose a board task with acceptance criteria (needs approval)",
+      "guard": "no_duplicate_task",
+      "onMissing": "stop",
+      "args": {
+        "title": { "$text": "task.title" },
+        "description": { "$text": "task.description" },
+        "acceptance_criteria": { "$text": "task.criteria" },
+        "owner_team": { "$ref": "s2#/owner_team" },
+        "priority": { "$ref": "s2#/severity" },
+        "links": [{ "$ref": "s2#/id" }]
+      }
+    },
+    {
+      "ref": "s6",
+      "kind": "write",
+      "tool": "notify.send_message",
+      "description": "Propose a notification to the owning team (needs approval)",
+      "onMissing": "stop",
+      "args": {
+        "channel": { "$text": "notice.channel" },
+        "body": { "$text": "notice.body" }
+      }
+    }
+  ]
+}
