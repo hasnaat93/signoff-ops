@@ -1,0 +1,38 @@
+{
+  "name": "signoff-ops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gated, idempotent, auditable agent writes over MCP, on synthetic data. Portfolio project by Hasnat Ahmed.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:local": "vitest run --config vitest.local.config.ts",
+    "eval:det": "node scripts/eval-det.ts",
+    "eval:model": "node scripts/eval-model.ts",
+    "record": "node scripts/record.ts",
+    "smoke": "node scripts/browser-smoke.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "ajv": "8.20.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
