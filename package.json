@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:local": "vitest run --config vitest.local.config.ts",
+    "test:build": "vitest run --config vitest.build.config.ts",
     "eval:det": "node scripts/eval-det.ts",
     "eval:model": "node scripts/eval-model.ts",
     "record": "node scripts/record.ts",
