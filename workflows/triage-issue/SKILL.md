@@ -1,6 +1,6 @@
 ---
 name: triage-issue
-description: Triage the newest open issue at or above a severity: read, check duplicates and runbooks, propose a board task and a team notification, each for approval.
+description: "Triage the newest open issue at or above a severity: read, check duplicates and runbooks, propose a board task and a team notification, each for approval."
 ---
 
 # Triage an issue
