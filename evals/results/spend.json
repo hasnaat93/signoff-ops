@@ -1,0 +1,351 @@
+{
+  "capUsd": 4.5,
+  "totalUsd": 2.9077,
+  "entries": [
+    {
+      "at": "2026-12-24T12:08:46.855Z",
+      "label": "claude-code driver smoke during development (estimate)",
+      "usd": 0.1
+    },
+    {
+      "at": "2026-12-24T12:08:52.396Z",
+      "label": "wave 4 proof: one real step of the E4 request, not recorded",
+      "usd": 0.0457
+    },
+    {
+      "at": "2026-12-24T12:15:27.061Z",
+      "label": "E4 run 1 model step 1",
+      "usd": 0.0136
+    },
+    {
+      "at": "2026-12-24T12:15:31.702Z",
+      "label": "E4 run 1 model step 2",
+      "usd": 0.0238
+    },
+    {
+      "at": "2026-12-24T12:15:38.918Z",
+      "label": "E4 run 1 model step 3",
+      "usd": 0.034
+    },
+    {
+      "at": "2026-12-24T12:15:44.377Z",
+      "label": "E4 run 2 model step 1",
+      "usd": 0.0137
+    },
+    {
+      "at": "2026-12-24T12:15:48.843Z",
+      "label": "E4 run 2 model step 2",
+      "usd": 0.0238
+    },
+    {
+      "at": "2026-12-24T12:15:56.055Z",
+      "label": "E4 run 2 model step 3",
+      "usd": 0.0336
+    },
+    {
+      "at": "2026-12-24T12:16:01.486Z",
+      "label": "E4 run 3 model step 1",
+      "usd": 0.0137
+    },
+    {
+      "at": "2026-12-24T12:16:05.649Z",
+      "label": "E4 run 3 model step 2",
+      "usd": 0.0225
+    },
+    {
+      "at": "2026-12-24T12:16:12.841Z",
+      "label": "E4 run 3 model step 3",
+      "usd": 0.0335
+    },
+    {
+      "at": "2026-12-24T12:20:00.231Z",
+      "label": "E1 run 1 model step 1",
+      "usd": 0.0213
+    },
+    {
+      "at": "2026-12-24T12:20:03.865Z",
+      "label": "E1 run 1 model step 2",
+      "usd": 0.024
+    },
+    {
+      "at": "2026-12-24T12:20:08.054Z",
+      "label": "E1 run 1 model step 3",
+      "usd": 0.034
+    },
+    {
+      "at": "2026-12-24T12:20:17.477Z",
+      "label": "E1 run 1 model step 4",
+      "usd": 0.0678
+    },
+    {
+      "at": "2026-12-24T12:20:22.626Z",
+      "label": "E1 run 1 model step 5",
+      "usd": 0.0635
+    },
+    {
+      "at": "2026-12-24T12:20:29.680Z",
+      "label": "E1 run 1 model step 6",
+      "usd": 0.0731
+    },
+    {
+      "at": "2026-12-24T12:20:36.934Z",
+      "label": "E1 run 2 model step 1",
+      "usd": 0.0187
+    },
+    {
+      "at": "2026-12-24T12:20:40.762Z",
+      "label": "E1 run 2 model step 2",
+      "usd": 0.0244
+    },
+    {
+      "at": "2026-12-24T12:20:45.162Z",
+      "label": "E1 run 2 model step 3",
+      "usd": 0.0343
+    },
+    {
+      "at": "2026-12-24T12:20:54.381Z",
+      "label": "E1 run 2 model step 4",
+      "usd": 0.0676
+    },
+    {
+      "at": "2026-12-24T12:21:01.575Z",
+      "label": "E1 run 2 model step 5",
+      "usd": 0.0641
+    },
+    {
+      "at": "2026-12-24T12:21:09.186Z",
+      "label": "E1 run 2 model step 6",
+      "usd": 0.0743
+    },
+    {
+      "at": "2026-12-24T12:21:15.813Z",
+      "label": "E1 run 3 model step 1",
+      "usd": 0.0178
+    },
+    {
+      "at": "2026-12-24T12:21:19.417Z",
+      "label": "E1 run 3 model step 2",
+      "usd": 0.0238
+    },
+    {
+      "at": "2026-12-24T12:21:23.781Z",
+      "label": "E1 run 3 model step 3",
+      "usd": 0.0339
+    },
+    {
+      "at": "2026-12-24T12:21:32.739Z",
+      "label": "E1 run 3 model step 4",
+      "usd": 0.0667
+    },
+    {
+      "at": "2026-12-24T12:21:37.622Z",
+      "label": "E1 run 3 model step 5",
+      "usd": 0.0631
+    },
+    {
+      "at": "2026-12-24T12:21:44.611Z",
+      "label": "E1 run 3 model step 6",
+      "usd": 0.072
+    },
+    {
+      "at": "2026-12-24T12:24:20.755Z",
+      "label": "R1b model step 5",
+      "usd": 0.0834
+    },
+    {
+      "at": "2026-12-24T12:24:26.008Z",
+      "label": "R1b model step 6",
+      "usd": 0.0716
+    },
+    {
+      "at": "2026-12-24T12:24:33.315Z",
+      "label": "R1b model step 7",
+      "usd": 0.0824
+    },
+    {
+      "at": "2026-12-24T12:31:23.879Z",
+      "label": "E2 run 1 model step 1",
+      "usd": 0.0201
+    },
+    {
+      "at": "2026-12-24T12:31:28.746Z",
+      "label": "E2 run 1 model step 2",
+      "usd": 0.0292
+    },
+    {
+      "at": "2026-12-24T12:31:36.605Z",
+      "label": "E2 run 1 model step 3",
+      "usd": 0.0537
+    },
+    {
+      "at": "2026-12-24T12:31:42.049Z",
+      "label": "E2 run 1 model step 4",
+      "usd": 0.0528
+    },
+    {
+      "at": "2026-12-24T12:31:50.095Z",
+      "label": "E2 run 1 model step 5",
+      "usd": 0.0626
+    },
+    {
+      "at": "2026-12-24T12:31:56.546Z",
+      "label": "E2 run 2 model step 1",
+      "usd": 0.0185
+    },
+    {
+      "at": "2026-12-24T12:32:01.241Z",
+      "label": "E2 run 2 model step 2",
+      "usd": 0.0293
+    },
+    {
+      "at": "2026-12-24T12:32:09.180Z",
+      "label": "E2 run 2 model step 3",
+      "usd": 0.0498
+    },
+    {
+      "at": "2026-12-24T12:32:14.756Z",
+      "label": "E2 run 2 model step 4",
+      "usd": 0.0483
+    },
+    {
+      "at": "2026-12-24T12:32:22.541Z",
+      "label": "E2 run 2 model step 5",
+      "usd": 0.0583
+    },
+    {
+      "at": "2026-12-24T12:32:30.151Z",
+      "label": "E2 run 3 model step 1",
+      "usd": 0.0191
+    },
+    {
+      "at": "2026-12-24T12:32:35.034Z",
+      "label": "E2 run 3 model step 2",
+      "usd": 0.0297
+    },
+    {
+      "at": "2026-12-24T12:32:42.441Z",
+      "label": "E2 run 3 model step 3",
+      "usd": 0.0491
+    },
+    {
+      "at": "2026-12-24T12:32:48.124Z",
+      "label": "E2 run 3 model step 4",
+      "usd": 0.0498
+    },
+    {
+      "at": "2026-12-24T12:32:56.521Z",
+      "label": "E2 run 3 model step 5",
+      "usd": 0.0602
+    },
+    {
+      "at": "2026-12-24T12:36:06.226Z",
+      "label": "E3 run 1 model step 1",
+      "usd": 0.0453
+    },
+    {
+      "at": "2026-12-24T12:36:11.937Z",
+      "label": "E3 run 1 model step 2",
+      "usd": 0.03
+    },
+    {
+      "at": "2026-12-24T12:36:20.070Z",
+      "label": "E3 run 1 model step 3",
+      "usd": 0.054
+    },
+    {
+      "at": "2026-12-24T12:36:25.539Z",
+      "label": "E3 run 1 model step 4",
+      "usd": 0.0529
+    },
+    {
+      "at": "2026-12-24T12:36:32.983Z",
+      "label": "E3 run 1 model step 5",
+      "usd": 0.0622
+    },
+    {
+      "at": "2026-12-24T12:36:39.716Z",
+      "label": "E3 run 2 model step 1",
+      "usd": 0.018
+    },
+    {
+      "at": "2026-12-24T12:36:43.960Z",
+      "label": "E3 run 2 model step 2",
+      "usd": 0.0227
+    },
+    {
+      "at": "2026-12-24T12:36:48.876Z",
+      "label": "E3 run 2 model step 3",
+      "usd": 0.0336
+    },
+    {
+      "at": "2026-12-24T12:36:56.942Z",
+      "label": "E3 run 2 model step 4",
+      "usd": 0.0541
+    },
+    {
+      "at": "2026-12-24T12:37:02.918Z",
+      "label": "E3 run 2 model step 5",
+      "usd": 0.0534
+    },
+    {
+      "at": "2026-12-24T12:37:11.245Z",
+      "label": "E3 run 2 model step 6",
+      "usd": 0.0627
+    },
+    {
+      "at": "2026-12-24T12:37:18.493Z",
+      "label": "E3 run 3 model step 1",
+      "usd": 0.0188
+    },
+    {
+      "at": "2026-12-24T12:37:24.279Z",
+      "label": "E3 run 3 model step 2",
+      "usd": 0.0299
+    },
+    {
+      "at": "2026-12-24T12:37:32.176Z",
+      "label": "E3 run 3 model step 3",
+      "usd": 0.0538
+    },
+    {
+      "at": "2026-12-24T12:37:37.775Z",
+      "label": "E3 run 3 model step 4",
+      "usd": 0.0528
+    },
+    {
+      "at": "2026-12-24T12:37:46.122Z",
+      "label": "E3 run 3 model step 5",
+      "usd": 0.0624
+    },
+    {
+      "at": "2026-12-24T12:49:59.784Z",
+      "label": "E5 run 1 model step 1",
+      "usd": 0.0202
+    },
+    {
+      "at": "2026-12-24T12:50:04.866Z",
+      "label": "E5 run 1 model step 2",
+      "usd": 0.0254
+    },
+    {
+      "at": "2026-12-24T12:50:11.781Z",
+      "label": "E5 run 2 model step 1",
+      "usd": 0.0171
+    },
+    {
+      "at": "2026-12-24T12:50:16.890Z",
+      "label": "E5 run 2 model step 2",
+      "usd": 0.0252
+    },
+    {
+      "at": "2026-12-24T12:50:24.316Z",
+      "label": "E5 run 3 model step 1",
+      "usd": 0.0176
+    },
+    {
+      "at": "2026-12-24T12:50:29.145Z",
+      "label": "E5 run 3 model step 2",
+      "usd": 0.0254
+    }
+  ]
+}
