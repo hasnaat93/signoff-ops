@@ -33,13 +33,6 @@
   min-width: 0;
 }
 
-.placeholder {
-  max-width: 65ch;
-  padding: 16px;
-  background: var(--panel);
-  border: 1px dashed var(--control-edge);
-}
-
 @media (max-width: 719px) {
   .tabs__tab {
     padding: 0 12px;

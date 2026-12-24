@@ -95,7 +95,11 @@ export function AboutTab() {
           hold within one lineage only, because there is no global store to check against.
         </li>
         <li>Two browser tabs fork the run.</li>
-        <li>Size is capped at 256 KB, and the journal at 200 entries, after which the run ends.</li>
+        <li>
+          The request body is capped at 256 KB. Because the saved state travels as base64 text, a run is cut off at about 184 KB
+          of state (the run ends and the model transcript and old journal entries are dropped), and the journal is capped at 200
+          entries, after which the run ends.
+        </li>
         <li>A forged state needs the server&apos;s secret. If that secret leaks, the seal is worthless.</li>
         <li>
           The hash chain adds only partial-edit detection on top of the seal. In hosted mode the seal protects the state; the

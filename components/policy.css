@@ -1,0 +1,353 @@
+/* Policy tab (components/PolicyTab.tsx). Colours come only from the tokens in app/globals.css. */
+.policy {
+  min-width: 0;
+}
+
+.policy > h2 {
+  margin-bottom: 4px;
+  font-size: 1.3rem;
+}
+
+.policy__lead,
+.policy__note {
+  max-width: 78ch;
+}
+
+.policy__note {
+  color: var(--ink-2);
+}
+
+.policy__section {
+  min-width: 0;
+  margin-top: 28px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.policy__section h3 {
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+}
+
+.policy__section h4 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+}
+
+.policy__section h5 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.policy__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.policy__list li {
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+
+.policy__pre {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.policy__result {
+  max-height: 320px;
+  overflow: auto;
+}
+
+/* ---- catalog table ---- */
+.policy__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ptable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ptable th,
+.ptable td {
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ptable thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.ptable tbody tr:last-child th,
+.ptable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.policy__tool {
+  min-width: 22ch;
+  font-weight: 400;
+}
+
+.policy__toolid {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.policy__desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--panel);
+  border: 1px solid var(--control-edge);
+  border-radius: 4px;
+}
+
+.pill--mismatch {
+  color: var(--wait);
+  background: var(--wait-bg);
+  border: 2px dashed var(--wait);
+}
+
+.pill--deny {
+  color: var(--void);
+  background: var(--void-bg);
+  border-color: var(--void);
+}
+
+/* ---- limits ---- */
+.policy__dl {
+  margin: 0;
+}
+
+.policy__dlrow {
+  display: grid;
+  grid-template-columns: minmax(14ch, 26ch) minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.policy__dlrow dt {
+  font-weight: 600;
+}
+
+.policy__dlrow dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- probe ---- */
+.probe-form {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.probe-form__presets {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.probe-form__presets legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.probe-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.probe-form__buttons .btn[aria-pressed="true"] {
+  border: 3px solid var(--seal);
+  padding: 6px 14px;
+}
+
+.probe-form__expect {
+  margin: 8px 0 0;
+}
+
+.probe-form__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.probe-form__field textarea {
+  min-height: 200px;
+}
+
+.probe-answer {
+  max-width: 760px;
+  margin-top: 16px;
+}
+
+.probe-result {
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--control-edge);
+  border-left-width: 8px;
+}
+
+.probe-result--allow {
+  border-left-color: var(--ok);
+}
+
+.probe-result--approval {
+  border-left-color: var(--wait);
+  border-left-style: dashed;
+}
+
+.probe-result--deny {
+  border-left-color: var(--void);
+  border-left-style: double;
+}
+
+.probe-result__head {
+  margin: 0;
+}
+
+.probe-result__decision {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.probe-result--allow .probe-result__decision {
+  color: var(--ok);
+}
+
+.probe-result--approval .probe-result__decision {
+  color: var(--wait);
+}
+
+.probe-result--deny .probe-result__decision {
+  color: var(--void);
+}
+
+.probe-error,
+.policy__error {
+  max-width: 760px;
+  padding: 10px 12px;
+  color: var(--void);
+  background: var(--void-bg);
+  border: 1px solid var(--void);
+}
+
+.policy__error p,
+.probe-error {
+  margin: 0 0 8px;
+}
+
+.probe-error {
+  margin: 0;
+}
+
+/* ---- loading ---- */
+.skeleton-row {
+  height: 38px;
+  margin-top: 8px;
+  background: var(--rule);
+  opacity: 0.6;
+}
+
+/* ---- phone ---- */
+@media (max-width: 719px) {
+  .policy__scroll {
+    overflow-x: visible;
+  }
+
+  .ptable,
+  .ptable tbody,
+  .ptable tr,
+  .ptable th,
+  .ptable td {
+    display: block;
+    width: 100%;
+  }
+
+  .ptable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ptable tr {
+    padding: 8px 0;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .ptable tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ptable th,
+  .ptable td {
+    padding: 4px 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ptable td::before {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    content: attr(data-label);
+  }
+
+  .policy__tool {
+    min-width: 0;
+  }
+
+  .policy__dlrow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .probe-form__submit {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .probe-form__buttons .btn {
+    flex: 1 1 100%;
+  }
+}
