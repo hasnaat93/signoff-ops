@@ -17,7 +17,8 @@
     "eval:det": "node scripts/eval-det.ts",
     "eval:model": "node scripts/eval-model.ts",
     "record": "node scripts/record.ts",
-    "smoke": "node scripts/browser-smoke.mjs"
+    "smoke": "node scripts/browser-smoke.mjs",
+    "smoke:run": "node scripts/smoke-run.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

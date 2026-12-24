@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit, integration and contract tests (no model, no network)
+        run: npm test
+      - name: Deterministic eval (no model)
+        run: npm run eval:det
+      - name: Build
+        run: npm run build
+      - name: Build output tests
+        run: npm run test:build
+      - name: Browser smoke (Chrome headless against next start)
+        # smoke-run.mjs starts next start with a throwaway SEAL_SECRET, runs the smoke at 1280 and 360 px, and stops the server.
+        run: npm run smoke:run
