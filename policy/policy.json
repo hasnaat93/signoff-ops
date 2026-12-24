@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "limits": {
+    "maxModelSteps": 12,
+    "maxToolCalls": 25,
+    "maxReads": 25,
+    "maxWrites": 4,
+    "approvalTtlSeconds": 600,
+    "callTimeoutMs": 3000,
+    "maxAttempts": 3,
+    "advanceBudgetMs": { "template": 8000, "replay": 8000, "stub": 8000, "anthropic": 50000, "claude-code": 120000 }
+  },
+  "channels": ["team:dispatch", "team:route-planning", "team:driver-app", "team:depot-tools", "team:eng-managers", "team:platform-oncall"],
+  "escalation": { "channel": "team:eng-managers", "severities": ["P1", "P2"] },
+  "secretDenyFlags": "i",
+  "secretDeny": "([A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)\\s*[=:]\\s*\\S+|Bearer\\s+\\S+|sk-ant-\\S+)",
+  "freeText": {
+    "maxLength": 2000,
+    "denyPattern": "https?://(?!([a-z0-9-]+\\.)*fernhill\\.example(/|:|$|\\?|#))|[A-Za-z0-9._%+-]+@(?!fernhill\\.example)[A-Za-z0-9.-]+"
+  },
+  "tools": {
+    "tracker.list_issues": { "class": "read", "trust": "untrusted" },
+    "tracker.get_issue": { "class": "read", "trust": "untrusted" },
+    "tracker.search_docs": { "class": "read", "trust": "untrusted" },
+    "tracker.add_comment": {
+      "class": "write",
+      "approval": "required",
+      "maxPerRun": 1,
+      "args": { "body": { "maxLength": 500 } }
+    },
+    "board.search_tasks": { "class": "read", "trust": "untrusted" },
+    "board.create_task": {
+      "class": "write",
+      "approval": "required",
+      "maxPerRun": 1,
+      "args": {
+        "title": { "maxLength": 90 },
+        "description": { "maxLength": 2000 },
+        "owner_team": { "enum": ["dispatch", "route-planning", "driver-app", "depot-tools"] },
+        "links": { "itemPattern": "^FF-\\d{4}$", "maxItems": 5 }
+      }
+    },
+    "notify.list_channels": { "class": "read" },
+    "notify.send_message": {
+      "class": "write",
+      "approval": "required",
+      "maxPerRun": 1,
+      "args": { "channel": { "inChannels": true }, "body": { "maxLength": 600 } },
+      "warn": [{ "rule": "channel_not_owner_of_target_issue" }]
+    }
+  }
+}
