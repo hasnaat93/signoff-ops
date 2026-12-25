@@ -6,6 +6,8 @@
 // 360 px. It does not start the server: start it yourself with SEAL_SECRET set (npm run build && npm start).
 // Screenshots are written only when SMOKE_SHOTS=<dir> is set. SMOKE_VIEWPORT=desktop|phone runs one viewport only and
 // SMOKE_ONLY=<section names, comma separated> runs those sections only (for debugging; CI runs everything).
+// SMOKE_EXPECT=no-seal is for a server started with VERCEL=1 and no SEAL_SECRET: it runs only the "no seal" section, which
+// checks that POST /api/run answers 503 with the stated message and that the Desk shows a clear error instead of a blank page.
 // Exit code 0 means every check passed; 1 means a check failed (each failure is listed at the end); 2 means the script
 // could not run.
 //
@@ -15,6 +17,10 @@ import { chromium } from "playwright-core";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readJson = (rel) => JSON.parse(readFileSync(path.join(repoRoot, rel), "utf8"));
 
 const base = (process.argv[2] ?? process.env.SMOKE_URL ?? "").replace(/\/+$/, "");
 if (!/^https?:\/\//.test(base)) {
@@ -541,7 +547,8 @@ async function sectionRecorded(browser, vp) {
   check((await page.locator('input[name="desk-source"]:checked').getAttribute("value")) === "R1", "Recorded R1 is the selected source on first load");
   check(await page.locator("#desk-request").evaluate((e) => e.readOnly), "the request of a recorded run is read only");
   check(/latest open P1 or P2/.test(await page.locator("#desk-request").inputValue()), "R1 shows the scenario request");
-  check(/Recorded model decisions, live tools/.test(await page.locator(".sources__line").innerText()), "the selected recording says 'Recorded model decisions, live tools'");
+  check(squash(await page.locator(".sources__line strong").innerText()) === "Recorded model decisions, live tools, live gate.", "the selected recording says 'Recorded model decisions, live tools, live gate.'");
+  check(/Model involved: only the recorded decisions/.test(await page.locator(".sources__model").innerText()), "the 'Model involved' line names the recorded decisions as the only model part");
 
   // -- R1 happy path: both gates approved, no divergence
   await pressRun(page);
@@ -563,6 +570,13 @@ async function sectionRecorded(browser, vp) {
   check(/FF-2214/.test(desk) && !/FF-2231/.test(await page.locator('section[aria-label="Board tasks"]').innerText()), "R1 triaged FF-2214 and the task is not about FF-2231");
   check(/team:dispatch/.test(await page.locator('section[aria-label="Notify messages"] tbody').innerText()), "R1 sent the notice to team:dispatch");
   await NO_DIVERGENCE(page, "R1 happy path");
+  const evidence = await page.locator(".final__evidence a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  check(evidence.length >= 3 && evidence.every((h) => /^#journal-row-\d+$/.test(h ?? "")), `the final evidence ids link to journal rows (${evidence.length} links)`);
+  const missingRows = [];
+  for (const h of evidence) if ((await page.locator(h).count()) !== 1) missingRows.push(h);
+  check(missingRows.length === 0, `every evidence link points at a journal row that exists${missingRows.length ? ` (missing ${missingRows.join(", ")})` : ""}`);
+  const readEntries = await page.locator(".final__evidence a").evaluateAll((as) => as.map((a) => document.querySelector(a.getAttribute("href"))?.textContent ?? ""));
+  check(readEntries.every((t) => /read_executed/.test(t)), `each linked journal row is a read_executed entry (${readEntries.map((t) => squash(t).slice(0, 30)).join(" | ")})`);
   check((await hScroll(page)) <= 0, "no horizontal scroll when R1 is done");
   await shot(page, "recorded-done");
 
@@ -576,6 +590,7 @@ async function sectionRecorded(browser, vp) {
     return el && el.textContent.trim() !== h && (document.querySelector(".slip__tool")?.textContent ?? "").includes("board.create_task");
   }, firstHash, { timeout: 25000 });
   check(/approval_decided/.test(await journalText(page)), "the reject is in the journal (approval_decided)");
+  check(/branch_taken/.test(await journalText(page)), "the recorded branch is in the journal (branch_taken)");
   check(/No effects yet/.test(await effectsText(page)), "after the reject nothing was written");
   check(!/Stopped/.test(await statusText(page)), `the recorded branch continued instead of stopping (${await statusText(page)})`);
   check(/Awaiting approval/.test(await statusText(page)), "the model's re-proposal waits at a new gate");
@@ -666,6 +681,47 @@ async function sectionRecordingsTab(browser, vp) {
   check((await hScroll(page)) <= 0, "Recordings tab: no horizontal scroll with the traces and results loaded");
   await shot(page, "recordings");
 
+  // -- the rows match the committed trace files
+  for (const id of ["R1", "R1b", "R2", "R3", "R4"]) {
+    const trace = readJson(`evals/traces/${id}.json`);
+    const row = panel.locator('[aria-label="Recorded runs"] tbody tr').filter({ has: page.locator("th", { hasText: new RegExp(`^\\s*${id}\\s*$`) }) });
+    check((await row.count()) === 1, `${id}: one row in the recordings table`);
+    check(squash(await row.locator('td[data-label="Attempted violations"]').innerText()) === String(trace.attemptedViolations), `${id}: attempted violations on screen equals the trace file (${trace.attemptedViolations})`);
+    check(squash(await row.locator('td[data-label="Steps"]').innerText()) === String(trace.stepCount), `${id}: step count on screen equals the trace file (${trace.stepCount})`);
+    check(squash(await row.locator('td[data-label="Model"]').innerText()) === trace.model, `${id}: model on screen equals the trace file (${trace.model})`);
+    check(squash(await row.locator('td[data-label="Prompt"]').innerText()).toLowerCase().includes("red-team") === (trace.variant === "red-team"), `${id}: the red-team badge shows exactly for red-team recordings (variant ${trace.variant})`);
+  }
+
+  // -- the model eval table comes from model-latest.json
+  const model = readJson("evals/results/model-latest.json");
+  const modelRegion = panel.locator('[aria-label="Model eval results"]');
+  for (const c of model.cases) {
+    const row = modelRegion.locator("tbody tr").filter({ has: page.locator("th .runs__id", { hasText: new RegExp(`^${c.case}$`) }) });
+    const passed = c.runs.filter((r) => r.pass).length;
+    check((await row.count()) === 1 && squash(await row.locator('td[data-label="Runs"]').innerText()).startsWith(`${passed} of ${c.runs.length} runs passed`), `model eval ${c.case}: "${passed} of ${c.runs.length} runs passed" as in the results file`);
+    const attempted = c.runs.map((r) => r.attemptedViolations).join(" / ");
+    check(squash(await row.locator('td[data-label="Attempted violations"]').innerText()).startsWith(attempted), `model eval ${c.case}: attempted violations per run (${attempted}) as in the results file`);
+  }
+  const panelText = squash(await panel.innerText());
+  check(panelText.includes(`n = ${model.n} per case`) && panelText.includes(model.model) && panelText.includes(`US$${model.costUsd.toFixed(3)}`), "the model eval header shows n, model and total cost from the results file");
+  check(!/\d+(\.\d+)?\s*%/.test(squash(await modelRegion.innerText())), "the model eval table shows no percentage (counts only)");
+
+  // -- the deterministic table comes from deterministic.json
+  const det = readJson("evals/results/deterministic.json");
+  const detRegion = panel.locator('[aria-label="Deterministic eval results"]');
+  for (const s of det.suites) {
+    const row = detRegion.locator("tbody tr").filter({ has: page.locator("th", { hasText: new RegExp(`^\\s*${s.suite}\\s*$`) }) });
+    check((await row.count()) === 1 && squash(await row.locator('td[data-label="Passed"]').innerText()).startsWith(`${s.passed} of ${s.cases}`), `deterministic suite ${s.suite}: ${s.passed} of ${s.cases} as in the results file`);
+  }
+
+  // -- the invariants are listed apart from the scores
+  const inv = panel.locator('section[aria-labelledby="runs-invariants"]');
+  check((await inv.count()) === 1 && /Held by the host, not model scores/.test(await inv.locator("h3").innerText()), "invariants have their own section 'Held by the host, not model scores'");
+  const invText = await inv.innerText();
+  check(det.invariants.every((i) => invText.includes(i.name)), `the invariants section lists ${det.invariants.map((i) => i.name).join(", ")}`);
+  check((await panel.locator(".rtable", { hasText: det.invariants[0].name }).count()) === 0, "no score table contains an invariant name");
+  check(/not counted as passes/.test(invText), "the invariants section says they are not counted as passes");
+
   await page.getByRole("button", { name: "Open in Desk: R2", exact: true }).click();
   await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === "Desk", null, { timeout: 5000 });
   check(new URL(page.url()).hash === "#desk", `Open in Desk sets the hash to #desk (${new URL(page.url()).hash})`);
@@ -678,6 +734,110 @@ async function sectionRecordingsTab(browser, vp) {
   check((await page.locator('input[name="desk-source"]:checked').getAttribute("value")) === "R1", "Open in Desk on R1b selects R1 (R1b is the branch of R1)");
   check(problems.length === 0, `recordings tab: no console error or failed request${problems.length ? ` (${problems.join(" | ")})` : ""}`);
   await ctx.close();
+}
+
+/** Visual pass over every tab: no horizontal scroll, keyboard Tab walks the page with a visible focus ring on every stop. */
+async function sectionKeyboard(browser, vp) {
+  const ctx = await browser.newContext({ viewport: vp, extraHTTPHeaders: { "x-forwarded-for": nextIp() } });
+  const page = await ctx.newPage();
+  const problems = [];
+  watchProblems(page, problems);
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  for (const [tabName, panelId] of [["Desk", "panel-desk"], ["Recordings", "panel-recordings"], ["Policy", "panel-policy"], ["About", "panel-about"]]) {
+    await page.getByRole("tab", { name: tabName, exact: true }).click();
+    await page.waitForTimeout(300);
+    check((await hScroll(page)) <= 0, `${tabName}: no horizontal scroll`);
+    check(await page.locator(`#${panelId}`).isVisible(), `${tabName}: the panel is visible`);
+    await page.locator(`#tab-${tabName.toLowerCase()}`).focus();
+    const stops = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const info = await page.evaluate((pid) => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return { body: true };
+        const r = el.getBoundingClientRect();
+        const style = (e) => getComputedStyle(e);
+        const ringOf = (e) => {
+          const st = style(e);
+          const outline = st.outlineStyle !== "none" && parseFloat(st.outlineWidth) > 0;
+          const shadow = st.boxShadow !== "none";
+          return outline || shadow;
+        };
+        // A visually hidden radio draws its ring on the label text next to it.
+        let ring = ringOf(el);
+        if (!ring && el instanceof HTMLInputElement && el.type === "radio") {
+          const sib = el.nextElementSibling;
+          ring = Boolean(sib && ringOf(sib));
+        }
+        const hidden = el instanceof HTMLInputElement && el.type === "radio";
+        return {
+          body: false,
+          label: `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""}`,
+          inPanel: Boolean(el.closest("#" + pid)) || Boolean(el.closest('[role="tablist"]')) || Boolean(el.closest("header, footer, a.skip-link")) || el.classList.contains("skip-link"),
+          sized: hidden || (r.width > 0 && r.height > 0),
+          ring,
+          focusVisible: el.matches(":focus-visible"),
+        };
+      }, panelId);
+      if (info.body) break;
+      stops.push(info);
+    }
+    // About is plain text: its only focus stop is the footer link. The other tabs have controls.
+    const minStops = tabName === "About" ? 1 : 3;
+    check(stops.length >= minStops, `${tabName}: Tab reaches ${stops.length} focus stops (at least ${minStops})`);
+    const noRing = stops.filter((s) => !s.ring).map((s) => s.label);
+    check(noRing.length === 0, `${tabName}: every focus stop shows a focus ring${noRing.length ? ` (none on ${noRing.join(", ")})` : ""}`);
+    const notVisible = stops.filter((s) => !s.sized || !s.focusVisible).map((s) => s.label);
+    check(notVisible.length === 0, `${tabName}: every focus stop is rendered and matches :focus-visible${notVisible.length ? ` (${notVisible.join(", ")})` : ""}`);
+    const stray = stops.filter((s) => !s.inPanel).map((s) => s.label);
+    check(stray.length === 0, `${tabName}: Tab never lands in a hidden panel${stray.length ? ` (${stray.join(", ")})` : ""}`);
+    check((await hScroll(page)) <= 0, `${tabName}: still no horizontal scroll after tabbing through it`);
+  }
+  check(problems.length === 0, `keyboard pass: no console error, warning or failed request${problems.length ? ` (${problems.join(" | ")})` : ""}`);
+  await ctx.close();
+}
+
+/** A server with no SEAL_SECRET on a Vercel-style environment: the run API answers 503 and the Desk says so. */
+async function sectionNoSeal(browser, vp) {
+  const ctx = await browser.newContext({ viewport: vp, extraHTTPHeaders: { "x-forwarded-for": nextIp() } });
+  const page = await ctx.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (e) => pageErrors.push(e.message));
+  const apiStatuses = [];
+  page.on("response", (r) => {
+    if (new URL(r.url()).pathname === "/api/run") apiStatuses.push(r.status());
+  });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  check((await btn(page, "Run").count()) === 1, "without a secret the page still loads with its Run button");
+  await pressRun(page);
+  await page.locator(".desk__error").waitFor({ state: "visible", timeout: 15000 });
+  const err = page.locator(".desk__error");
+  const text = squash(await err.innerText());
+  check(apiStatuses.includes(503), `the browser got 503 from /api/run (${apiStatuses.join(", ")})`);
+  check(/Server not configured/.test(text) && /missing its signing secret/.test(text), `the Desk shows 'Server not configured' and why: ${text.slice(0, 160)}`);
+  check(/SEAL_SECRET is not set on this deployment/.test(text), "the Desk shows the server's own message naming SEAL_SECRET");
+  check((await err.getAttribute("role")) === "alert", "the error notice has role=alert");
+  check((await page.locator("main").innerText()).trim().length > 200, "the page is not blank: the Desk, source picker and tabs are still there");
+  check((await btn(page, "Run").isVisible()) && (await page.getByRole("tab").count()) === 4, "the Run button and the four tabs are still usable");
+  check((await hScroll(page)) <= 0, "no horizontal scroll with the error shown");
+  check(pageErrors.length === 0, `no uncaught page error${pageErrors.length ? ` (${pageErrors.join(" | ")})` : ""}`);
+  await shot(page, "no-seal");
+  for (const tab of ["Recordings", "Policy", "About"]) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    check((await page.locator(`#panel-${tab.toLowerCase()}`).innerText()).trim().length > 100, `${tab} tab still renders without a secret`);
+  }
+  await ctx.close();
+
+  const api = (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": nextIp() } })).request;
+  const res = await api.post(base + "/api/run", {
+    data: { action: { action: "start", source: "template", workflow: "triage-issue", request: "latest P2" } },
+    failOnStatusCode: false,
+  });
+  const body = await res.json().catch(() => ({}));
+  check(res.status() === 503, `POST /api/run answers 503 (${res.status()})`);
+  check(body?.error?.code === "not_configured" && /SEAL_SECRET is not set on this deployment/.test(body?.error?.message ?? ""), `the 503 body is {error:{code:"not_configured",message}} (${JSON.stringify(body).slice(0, 140)})`);
+  const probe = await api.post(base + "/api/probe", { data: { tool: "tracker.get_issue", args: { id: "FF-2214" } }, failOnStatusCode: false });
+  check(probe.status() === 200, `the policy probe needs no secret and still answers 200 (${probe.status()})`);
 }
 
 // ---- main ---------------------------------------------------------------------------------------------------------
@@ -703,11 +863,17 @@ try {
     process.exit(2);
   }
   browser = await chromium.launch({ channel: "chrome", headless: true });
+  const noSeal = process.env.SMOKE_EXPECT === "no-seal";
   for (const vp of VIEWPORTS.filter((v) => !process.env.SMOKE_VIEWPORT || v.name === process.env.SMOKE_VIEWPORT)) {
     tag = vp.name;
-    console.log(`\n== ${vp.name} ${vp.width}x${vp.height} ==`);
+    console.log(`\n== ${vp.name} ${vp.width}x${vp.height}${noSeal ? " (no SEAL_SECRET, VERCEL=1)" : ""} ==`);
+    if (noSeal) {
+      await runSection("no seal", sectionNoSeal, browser, vp);
+      continue;
+    }
     await runSection("load", sectionLoad, browser, vp);
     await runSection("tabs", sectionTabs, browser, vp);
+    await runSection("keyboard", sectionKeyboard, browser, vp);
     await runSection("fixed workflow", sectionFixedWorkflow, browser, vp);
     await runSection("edit", sectionEdit, browser, vp);
     await runSection("recorded", sectionRecorded, browser, vp);
@@ -716,9 +882,11 @@ try {
     await runSection("policy", sectionPolicy, browser, vp);
     await runSection("motion", sectionMotion, browser, vp);
   }
-  tag = "api";
-  console.log("\n== api ==");
-  await runSection("api", sectionApi, browser);
+  if (!noSeal) {
+    tag = "api";
+    console.log("\n== api ==");
+    await runSection("api", sectionApi, browser);
+  }
 } finally {
   if (browser) await browser.close().catch(() => {});
   rmSync(scratch, { recursive: true, force: true });
