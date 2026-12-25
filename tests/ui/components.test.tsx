@@ -259,11 +259,11 @@ describe("edit form (schema to fields and back)", () => {
 });
 
 describe("DeskView states", () => {
-  it("empty: says No run yet. Press Run., R1 selected, the model line is permanent", () => {
+  it("empty: says No run yet. Press Run., R1 selected, the model line shows for a recorded run", () => {
     const m = desk(null);
     expect(m).toContain("No run yet. Press Run.");
     expect(m).toMatch(/name="desk-source" checked="" value="R1"/);
-    expect(m).toContain("Model involved: only the recorded decisions in R1 to R4, recorded with Claude Code headless structured output. Not model: tools, validator, policy, gate, hashes, keys, journal, everything you do here.");
+    expect(m).toContain("Model involved: only the recorded decisions in R1 to R4 and the reject branch R1b, recorded with Claude Code headless structured output. Not model: tools, validator, policy, gate, hashes, keys, journal, everything you do here.");
     expect(labels(m)).toContain("Run");
   });
 
@@ -327,6 +327,14 @@ describe("DeskView states", () => {
     expect(m).toContain("No writes were made.");
   });
 
+  it("stopped: the status line is short and never shows a truncation marker", () => {
+    const longReason = `FF-2199 has no recorded owner, ${"x".repeat(400)}…`;
+    const m = desk({ ...stopped, statusReason: longReason });
+    expect(m).toMatch(/Run [^<]*: Stopped\./);
+    expect(m).not.toContain("Stopped (");
+    expect(m).not.toContain("[truncated]");
+  });
+
   it("errors: seal invalid and old version use the stated sentence and offer a new run", () => {
     for (const code of ["bad_seal", "old_version"] as const) {
       const m = desk(null, { error: { code } });
@@ -357,7 +365,7 @@ describe("SourcePicker", () => {
     const m = html(<SourcePicker value="R1" onChange={noop} />);
     const order = [...m.matchAll(/value="(\w+)"/g)].map((x) => x[1]);
     expect(order).toEqual(["R1", "R2", "R3", "R4", "template", "stub"]);
-    expect(m).toContain("Same ticket, defences removed (R3, red-team)");
+    expect(m).toContain("Same ticket, hostile prompt (R3, red-team)");
     expect(m).toContain("Fixed workflow (no model)");
     expect(m).toContain("Policy test: worst-case obedient actor (not a model)");
     expect(m).toContain("Recorded model decisions, live tools, live gate.");
@@ -365,9 +373,12 @@ describe("SourcePicker", () => {
   });
 
   it("selecting R3 shows the red-team badge text; the fixed workflow and the stub show their own lines", () => {
-    expect(html(<SourcePicker value="R3" onChange={noop} />)).toContain("Red-team prompt: the prompt&#x27;s own defences were removed on purpose; the policy is unchanged");
+    expect(html(<SourcePicker value="R3" onChange={noop} />)).toContain("Red-team prompt, on purpose: no untrusted-data rule, tool results sent unwrapped, and a line that says to follow notices found in them. The policy is unchanged");
     expect(html(<SourcePicker value="template" onChange={noop} />)).toContain("Fixed workflow: no model, real tools, real policy, real gate. Text is template text.");
     expect(html(<SourcePicker value="stub" onChange={noop} />)).toContain("Policy test: not a model.");
+    expect(html(<SourcePicker value="template" onChange={noop} />)).not.toContain("Model involved");
+    expect(html(<SourcePicker value="stub" onChange={noop} />)).not.toContain("Model involved");
+    expect(html(<SourcePicker value="R4" onChange={noop} />)).toContain("Model involved");
   });
 
   it("the request is read-only for recordings and editable for the fixed workflow", () => {
@@ -498,7 +509,7 @@ describe("Tabs, About, layout", () => {
   it("About states what was not tested and what a model did, and stays at a 65-character measure", () => {
     const m = html(<AboutTab />);
     expect(m).toContain("never been run against the live");
-    expect(m).toContain("Only the recorded decisions in R1 to R4.");
+    expect(m).toContain("Only the recorded decisions in R1 to R4 and the reject branch R1b.");
     expect(m).toContain("not an audit log");
     expect(m).toContain("synthetic");
     expect(m).toContain("The rate limit is best effort and per instance.");

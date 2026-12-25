@@ -58,7 +58,7 @@ export interface ViewContext {
 }
 
 function clip(text: string): string {
-  return text.length > MAX_VIEW_TEXT ? text.slice(0, MAX_VIEW_TEXT) + "... [truncated]" : text;
+  return text.length > MAX_VIEW_TEXT ? text.slice(0, MAX_VIEW_TEXT) + "…" : text;
 }
 /** redact, then cut (in that order, so a cut can never leave half a secret). */
 function safe(text: string): string {

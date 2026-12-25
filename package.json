@@ -2,7 +2,7 @@
   "name": "signoff-ops",
   "version": "0.1.0",
   "private": true,
-  "description": "Gated, idempotent, auditable agent writes over MCP, on synthetic data. Portfolio project by Hasnat Ahmed.",
+  "description": "Gated, idempotent, journaled agent writes over MCP, on synthetic data. Portfolio project by Hasnat Ahmed.",
   "license": "MIT",
   "type": "module",
   "engines": { "node": "24.x" },

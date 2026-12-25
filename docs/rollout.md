@@ -38,7 +38,7 @@ The approver role is the on-call engineer. Every write still needs a person to p
 |---|---|---|
 | Wrong but allowlisted recipient (a P4 ticket telling the managers' channel to escalate) | A visible warning at the gate (`channel_not_owner_of_target_issue`). Not blocked. | A tired approver can still approve it. This is residual risk. |
 | Reviewer fatigue | The slip shows exact arguments and the warnings. Approvals expire after 10 minutes. | Nothing stops habitual approval. Track the approve rate and the edit rate in the pilot. |
-| Prompt injection in ticket text | Ticket text is marked as untrusted data. The policy refuses URLs and e-mail addresses outside `fernhill.example`, secret-shaped text, channels off the allowlist and tools it does not list, whatever the model decides. `evals/deterministic/injection.test.ts` tests this against a worst-case obedient stub. | That test is about the policy, not about any model. Text that is wrong but inside the allowlist is not caught. The model eval counts how often a model tries a refused write. |
+| Prompt injection in ticket text | Ticket text is marked as untrusted data. The policy refuses http(s) URLs and e-mail addresses outside `fernhill.example`, secret-shaped text, channels off the allowlist and tools it does not list, whatever the model decides. `evals/deterministic/injection.test.ts` tests this against a worst-case obedient stub. | That test is about the policy, not about any model. Text that is wrong but inside the allowlist is not caught. The model eval counts how often a model tries a refused write. |
 | Stateless sealed state | The browser holds the run state, sealed so it cannot be edited. The seal secret is an environment variable. | A visitor can resubmit an older state and go back in time. Two tabs fork a run. State is capped at about 184 KB. A leaked secret makes the seal worthless. |
 | No durable audit store | The journal is a hash chain that detects partial edits. | It does not detect tail truncation, and anyone who can rewrite the whole chain can forge it. A real pilot needs an external append-only store, or a head hash written somewhere the agent cannot change. |
 | A service that ignores idempotency keys | The host sends a key per write. The simulated services honour it, and the crash tests rely on that. | A real service that ignores keys needs a business-key lookup before a retry (search the board by title and linked issue before creating again). That is described, not built. |
@@ -47,6 +47,6 @@ The approver role is the on-call engineer. Every write still needs a person to p
 ## What was not tested
 
 - The Messages API driver against the live API. It is tested against a fake HTTP server only.
-- Behaviour hosted on Vercel, until it is deployed.
+- The hosted site beyond a hand probe of the API. The browser smoke runs against `next start`, not against the Vercel deployment.
 - Rate limiting across more than one instance. The limiter is per instance and best effort.
 - Any real tracker, board or chat service, and any real user.

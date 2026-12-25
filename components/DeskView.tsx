@@ -49,6 +49,8 @@ export interface DeskViewProps {
 
 function statusLine(view: RunView): string {
   if (view.status === "crashed" && /^injected/i.test(view.statusReason ?? "")) return `Run ${view.runId}: Crashed (injected). ${(view.statusReason ?? "").replace(/\.+$/, "")}.`;
+  // a stopped run says why in the banner and in the result; the status line stays short
+  if (view.status === "stopped") return `Run ${view.runId}: ${statusLabel(view.status)}.`;
   return `Run ${view.runId}: ${statusLabel(view.status)}${view.statusReason ? ` (${view.statusReason})` : ""}.`;
 }
 

@@ -102,7 +102,7 @@ export function elapsedMs(rt: Rt): number {
 // ---- text helpers -----------------------------------------------------------------------------
 
 export function clip(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max)}... [truncated]` : text;
+  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
 /** Text kept from a tool result: cut, redacted, cut again (so a cut never leaves half a secret and the regex never sees a huge string). */
@@ -123,7 +123,7 @@ export function resultModelText(r: { text: string; structured?: unknown }, max =
 /** Deep copy of model-supplied arguments with long strings cut, then redacted. Used for calls that never reach a server. */
 export function safeArgs(value: unknown): unknown {
   const cut = (v: unknown, depth: number): unknown => {
-    if (typeof v === "string") return v.length > MAX_PROPOSED_STRING ? `${v.slice(0, MAX_PROPOSED_STRING)}... [truncated]` : v;
+    if (typeof v === "string") return v.length > MAX_PROPOSED_STRING ? `${v.slice(0, MAX_PROPOSED_STRING)}…` : v;
     if (depth > 8) return "[too deep]";
     if (Array.isArray(v)) return v.slice(0, 50).map((x) => cut(x, depth + 1));
     if (v !== null && typeof v === "object") return Object.fromEntries(Object.entries(v).slice(0, 50).map(([k, x]) => [k.slice(0, 80), cut(x, depth + 1)]));

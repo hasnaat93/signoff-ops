@@ -50,7 +50,7 @@ export function AboutTab() {
 
       <h3>Which parts involve a model</h3>
       <p>
-        Only the recorded decisions in R1 to R4. They were recorded with Claude Code headless structured output, and a
+        Only the recorded decisions in R1 to R4 and the reject branch R1b. They were recorded with Claude Code headless structured output, and a
         recording is kept as it was made. In a replay only the model&apos;s decisions come from the recording. The tools, the
         validator, the policy, the gate, the hashes, the keys and the journal run for real on every request. If a tool result
         differs from the recording, the run is marked diverged.

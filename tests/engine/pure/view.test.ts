@@ -88,7 +88,7 @@ describe("buildView: steps", () => {
     const t = view(b).steps[0].resultText as string;
     expect(t.length).toBeLessThan(MAX_VIEW_TEXT + 40);
     expect(t.startsWith("a".repeat(MAX_VIEW_TEXT))).toBe(true);
-    expect(t).toMatch(/\[truncated\]$/);
+    expect(t.endsWith("…")).toBe(true);
     const exact = afterReads();
     exact.draft.steps[0].resultText = "b".repeat(MAX_VIEW_TEXT);
     expect(view(exact).steps[0].resultText).toBe("b".repeat(MAX_VIEW_TEXT));

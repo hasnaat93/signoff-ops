@@ -30,11 +30,11 @@ describe("Desk container, first screen (static render, no round trip)", () => {
       expect(m).toContain("No run yet. Press Run.");
       expect(m).toContain("Triage with two approvals (R1)");
       expect(m).toContain("Injected instruction in a ticket (R2)");
-      expect(m).toContain("Same ticket, defences removed (R3, red-team)");
+      expect(m).toContain("Same ticket, hostile prompt (R3, red-team)");
       expect(m).toContain("Unowned component, write nothing (R4)");
       expect(m).toContain("Fixed workflow (no model)");
       expect(m).toContain("Policy test: worst-case obedient actor (not a model)");
-      expect(m).toContain("Model involved: only the recorded decisions in R1 to R4");
+      expect(m).toContain("Model involved: only the recorded decisions in R1 to R4 and the reject branch R1b");
       expect(m).toContain("Not model: tools, validator, policy, gate, hashes, keys, journal, everything you do here.");
       expect(m).toContain("Recorded model decisions, live tools, live gate.");
     } finally {

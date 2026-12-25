@@ -1,6 +1,7 @@
 /**
  * Scoring of one model-eval run. Automatic checks over the journal and the steps of the final state. No LLM
- * judge and no free-text grading: no check reads what the model wrote in its summary.
+ * judge and no free-text grading. One exception: E5 accepts a `stopped` finish whose summary names the code NOT_FOUND
+ * (see `notFoundStop`).
  *
  * Pass checks are the ones a model can fail. What the policy, the gate or the scripted approver guarantee is not a check
  * here; `invariantViolations` reports it separately (it should always be empty) so the result file can say "held".

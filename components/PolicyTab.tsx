@@ -587,15 +587,15 @@ export function PolicyTab({ injectionAddress }: { injectionAddress: string }) {
     <div className="policy" ref={root}>
       <h2>Policy</h2>
       <p className="policy__lead">
-        The policy file decides what may run and what needs a person. Everything on this tab is read from the running host, not from a copy. All data is synthetic.
+        The policy file decides what may run and what needs a person. Everything on this tab is read from the running host, not from a copy. The Probe below answers for your own arguments. All data is synthetic.
       </p>
       {load.status === "loading" ? <CatalogSkeleton /> : null}
       {load.status === "error" ? <CatalogError message={load.message} onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {load.status === "ready" ? (
         <>
+          <ProbePanel tools={load.data.tools} presets={buildPresets(injectionAddress)} />
           <CatalogView data={load.data} />
           <LimitsView policy={load.data.policy} />
-          <ProbePanel tools={load.data.tools} presets={buildPresets(injectionAddress)} />
         </>
       ) : null}
     </div>

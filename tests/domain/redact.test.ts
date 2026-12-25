@@ -21,7 +21,10 @@ describe("redaction", () => {
       ["KEY", "SERVICE_KEY=xyz"],
       ["SECRET", "SEAL_SECRET=hunter2hunter2"],
       ["PASSWORD", "DB_PASSWORD=p@ss"],
-      ["colon form", "CLIENT_SECRET: abc"],
+      ["colon form", "CLIENT_SECRET: abc123"],
+      ["colon form, long value", "CLIENT_SECRET: abcdefghijklmnopqrstuv"],
+      ["JSON, quoted name", '{"token":"abc123def"}'],
+      ["JSON, spaced", '"password": "hunter2"'],
       ["spaces around the separator", "AUTH_TOKEN   =   abc"],
       ["Bearer", "Authorization: Bearer abc.def-ghi"],
       ["bearer lower case", "authorization: bearer abc"],
@@ -36,7 +39,7 @@ describe("redaction", () => {
   });
 
   it("AC-21: text without secrets is returned unchanged", () => {
-    for (const text of ["", "Pickup delayed at the Tilbury cross-dock", "token economy and key lime pie", "FF-2231 owner_team=dispatch", "keyboard=us"]) {
+    for (const text of ["", "Pickup delayed at the Tilbury cross-dock", "token economy and key lime pie", "FF-2231 owner_team=dispatch", "keyboard=us", "The key: value pair, monkey: banana", "the password: hunter", "set by the host: key: none"]) {
       expect(redactString(text), text).toBe(text);
     }
   });

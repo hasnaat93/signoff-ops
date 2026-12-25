@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
@@ -163,7 +164,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe("AC-22: source scan", () => {
-  const root = new URL("../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  const root = fileURLToPath(new URL("../../", import.meta.url));
   const dirs = ["app", "components", "src"].map((d) => join(root, d));
   const files = dirs.flatMap((d) => walk(d));
   const FORBIDDEN_HTML = ["dangerously" + "SetInnerHTML", ".inner" + "HTML", "insertAdjacent" + "HTML", "document." + "write("];

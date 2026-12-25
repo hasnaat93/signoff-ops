@@ -15,7 +15,7 @@ export interface SourcePickerProps {
   available?: readonly SourceOptionId[];
 }
 
-/** Segmented radio group (native radios, so arrow keys work) plus the permanent line about what involves a model. */
+/** Segmented radio group (native radios, so arrow keys work) plus, for a recorded run, the line about what involves a model. */
 export function SourcePicker({ value, onChange, disabled = false, available: availableProp }: SourcePickerProps) {
   const fromContext = useContext(SourceAvailability);
   const available = availableProp ?? fromContext ?? undefined;
@@ -41,7 +41,7 @@ export function SourcePicker({ value, onChange, disabled = false, available: ava
           <Shape kind="triangle" /> <strong>RED-TEAM</strong> · {RED_TEAM_BADGE}
         </p>
       ) : null}
-      <p className="sources__model">{MODEL_LINE}</p>
+      {selected.choice.source === "recorded" ? <p className="sources__model">{MODEL_LINE}</p> : null}
     </fieldset>
   );
 }

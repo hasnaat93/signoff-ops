@@ -140,7 +140,7 @@ export function compactState(state: RunState, maxBytes: number = SEALABLE_STATE_
     notes.push("the model transcript was dropped");
   }
   if (!fits()) {
-    for (const step of s.steps) if (step.resultText !== undefined && step.resultText.length > 300) step.resultText = `${step.resultText.slice(0, 300)}... [truncated]`;
+    for (const step of s.steps) if (step.resultText !== undefined && step.resultText.length > 300) step.resultText = `${step.resultText.slice(0, 300)}…`;
     notes.push("long results were cut");
   }
   for (const keep of [100, 40, 12]) {

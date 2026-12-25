@@ -136,8 +136,12 @@
 }
 
 .rtable .runs__request {
-  min-width: 18ch;
-  max-width: 34ch;
+  min-width: 30ch;
+  max-width: 40ch;
+}
+
+.rtable td[data-label="Model"] {
+  white-space: nowrap;
 }
 
 .runs__action .btn {

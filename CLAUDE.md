@@ -16,7 +16,7 @@ Portfolio project by Hasnat Ahmed. An agent drafts; a host gates every write. Al
 ## Rules
 - The policy file (`policy/policy.json`) decides read/write class and approval. Server annotations never decide anything. A tool that is not in the file is denied.
 - Never edit a recorded trace (`evals/traces/*.json`). Re-record or keep the honest result.
-- Heavy commands (install, build, browser, the full test run) one at a time. Stop any server you start.
+- Stop any server you start.
 - Imports use explicit `.ts` extensions, `import type` for types, no enums, no namespaces, no constructor parameter properties (Node runs the `.ts` files directly).
 - Engine code takes the injected clock, sleep and seeded rng: no `Date.now` or `Math.random` there.
 - Next.js here is 16.5 with breaking changes: read `node_modules/next/dist/docs/` before changing `app/`. Route files set `runtime = "nodejs"` and `dynamic = "force-dynamic"`.

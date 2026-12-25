@@ -372,6 +372,6 @@ describe("loadCatalog, loading and error states", () => {
     const html = renderToStaticMarkup(<PolicyTab injectionAddress={INJECTION_ADDRESS} />);
     expect(html).toContain("<h2>Policy</h2>");
     expect(html).toContain('aria-busy="true"');
-    expect(html).not.toContain("Probe");
+    expect(html).not.toContain("Check against the policy");
   });
 });

@@ -21,6 +21,8 @@ const CSP = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // `next dev` would otherwise write an untracked AGENTS.md into the clone.
+  agentRules: false,
   async headers() {
     return [
       {

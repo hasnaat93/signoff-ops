@@ -197,8 +197,7 @@ input[type="checkbox"] {
 
 .btn--primary:hover:not(:disabled) {
   background: var(--seal);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  filter: brightness(0.85);
 }
 
 .btn--reject {
