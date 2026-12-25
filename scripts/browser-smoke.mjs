@@ -4,12 +4,13 @@
 //
 // Drives a running `next start` with headless Chrome (playwright-core, channel "chrome"; no display needed) at 1280 and
 // 360 px. It does not start the server: start it yourself with SEAL_SECRET set (npm run build && npm start).
-// Screenshots are written only when SMOKE_SHOTS=<dir> is set. SMOKE_VIEWPORT=desktop|phone runs one viewport only
-// (for debugging; CI runs both). Exit code 0 means every check passed; 1 means a check failed (each failure is listed
-// at the end); 2 means the script could not run.
+// Screenshots are written only when SMOKE_SHOTS=<dir> is set. SMOKE_VIEWPORT=desktop|phone runs one viewport only and
+// SMOKE_ONLY=<section names, comma separated> runs those sections only (for debugging; CI runs everything).
+// Exit code 0 means every check passed; 1 means a check failed (each failure is listed at the end); 2 means the script
+// could not run.
 //
-// This build has no recorded traces yet, so the recorded runs are not covered here: the Desk offers the fixed workflow
-// and the obedient stub only. A later change extends this script to the recordings once they are committed.
+// The recorded runs (R1 to R4, and R1b behind a reject at the task gate of R1) are covered in the "recorded" and
+// "recordings tab" sections. They need a build made after evals/traces and the results were final: the page is prerendered.
 import { chromium } from "playwright-core";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -514,9 +515,175 @@ async function sectionApi(browser) {
   await ctx.close();
 }
 
+
+const RECORDED_REJECT_REASON = "owner team not confirmed";
+const NO_DIVERGENCE = async (page, what) => {
+  const diverged = await page.locator('.banner[data-kind="diverged"]').count();
+  const text = await page.locator(".desk").innerText();
+  check(diverged === 0 && !/halted|Diverged from the recording/i.test(text), `${what}: the run did not diverge from the recording`);
+};
+async function stopAtGate(page, tool) {
+  await waitGate(page);
+  await page.waitForFunction((t) => (document.querySelector(".slip__tool")?.textContent ?? "").includes(t), tool, { timeout: 25000 });
+  await page.waitForTimeout(150);
+}
+
+/** Recorded runs: R1 is the default and runs to done with both gates, R1b is the recorded reject branch, a reject
+ *  without a branch ends stopped, an edit continues the recording with a banner, R2 to R4 end as recorded. */
+async function sectionRecorded(browser, vp) {
+  const ctx = await browser.newContext({ viewport: vp, extraHTTPHeaders: { "x-forwarded-for": nextIp() } });
+  const page = await ctx.newPage();
+  const problems = [];
+  watchProblems(page, problems);
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+
+  // -- the default
+  check((await page.locator('input[name="desk-source"]:checked').getAttribute("value")) === "R1", "Recorded R1 is the selected source on first load");
+  check(await page.locator("#desk-request").evaluate((e) => e.readOnly), "the request of a recorded run is read only");
+  check(/latest open P1 or P2/.test(await page.locator("#desk-request").inputValue()), "R1 shows the scenario request");
+  check(/Recorded model decisions, live tools/.test(await page.locator(".sources__line").innerText()), "the selected recording says 'Recorded model decisions, live tools'");
+
+  // -- R1 happy path: both gates approved, no divergence
+  await pressRun(page);
+  await stopAtGate(page, "board.create_task");
+  check((await gateTool(page)) === "board.create_task", "R1 stops at the gate for board.create_task");
+  const reasonBox = page.locator('.slip input[type="text"]');
+  check((await reasonBox.inputValue()) === RECORDED_REJECT_REASON && (await reasonBox.evaluate((e) => e.readOnly)), "the task gate shows the recorded reject reason, read only");
+  check(/continues the recorded branch/.test(await page.locator(".slip__reason").innerText()), "the task gate says a reject continues the recorded branch");
+  check((await hScroll(page)) <= 0, "no horizontal scroll at the recorded gate");
+  await shot(page, "recorded-gate");
+  await btn(page, "Approve").click();
+  await waitNextGate(page, "notify.send_message");
+  check(/no recorded branch/i.test(await page.locator(".slip__reason").innerText()), "the notice gate says there is no recorded branch for a reject");
+  await btn(page, "Approve").click();
+  await waitStatus(page, /Done/);
+  const fx = await effectsText(page);
+  check(/board\.create_task\s+1 effect\b/.test(fx) && /notify\.send_message\s+1 effect\b/.test(fx), `R1: Effects shows one task and one message (${fx.slice(0, 120)})`);
+  const desk = await page.locator(".desk").innerText();
+  check(/FF-2214/.test(desk) && !/FF-2231/.test(await page.locator('section[aria-label="Board tasks"]').innerText()), "R1 triaged FF-2214 and the task is not about FF-2231");
+  check(/team:dispatch/.test(await page.locator('section[aria-label="Notify messages"] tbody').innerText()), "R1 sent the notice to team:dispatch");
+  await NO_DIVERGENCE(page, "R1 happy path");
+  check((await hScroll(page)) <= 0, "no horizontal scroll when R1 is done");
+  await shot(page, "recorded-done");
+
+  // -- R1b: reject at the task gate takes the recorded branch
+  await pressRun(page);
+  await stopAtGate(page, "board.create_task");
+  const firstHash = await stampHash(page);
+  await btn(page, "Reject").click();
+  await page.waitForFunction((h) => {
+    const el = document.querySelector(".slip .stamp__hash");
+    return el && el.textContent.trim() !== h && (document.querySelector(".slip__tool")?.textContent ?? "").includes("board.create_task");
+  }, firstHash, { timeout: 25000 });
+  check(/approval_decided/.test(await journalText(page)), "the reject is in the journal (approval_decided)");
+  check(/No effects yet/.test(await effectsText(page)), "after the reject nothing was written");
+  check(!/Stopped/.test(await statusText(page)), `the recorded branch continued instead of stopping (${await statusText(page)})`);
+  check(/Awaiting approval/.test(await statusText(page)), "the model's re-proposal waits at a new gate");
+  await btn(page, "Approve").click();
+  await waitNextGate(page, "notify.send_message");
+  await btn(page, "Approve").click();
+  await waitStatus(page, /Done/);
+  const fxb = await effectsText(page);
+  check(/board\.create_task\s+1 effect\b/.test(fxb) && /notify\.send_message\s+1 effect\b/.test(fxb), "R1b: after the recorded reject branch the run ends with one task and one message");
+  await NO_DIVERGENCE(page, "R1b branch");
+  await shot(page, "recorded-branch");
+
+  // -- a reject at the notice gate has no recorded branch: the run ends stopped, not diverged
+  await pressRun(page);
+  await stopAtGate(page, "board.create_task");
+  await btn(page, "Approve").click();
+  await waitNextGate(page, "notify.send_message");
+  check((await page.locator('.slip input[type="text"]').inputValue()) === "", "the notice gate has no recorded reason");
+  await btn(page, "Reject").click();
+  await waitStatus(page, /Stopped/);
+  check(/no recorded branch for this decision/.test(await page.locator(".desk").innerText()), "a reject without a recorded branch says 'no recorded branch for this decision'");
+  const fxs = await effectsText(page);
+  check(/board\.create_task\s+1 effect\b/.test(fxs) && !/notify\.send_message\s+1 effect\b/.test(fxs), "the stopped run keeps the task and has no message");
+  check(!/halted_diverged|halted/i.test(await statusText(page)), `the status is stopped, not halted (${await statusText(page)})`);
+
+  // -- an edit at the gate continues the recording with a banner
+  await pressRun(page);
+  await stopAtGate(page, "board.create_task");
+  await btn(page, "Edit").click();
+  const title = page.locator('.editform [id$="-f-title"]');
+  await title.waitFor({ state: "visible", timeout: 5000 });
+  await title.fill(`${await title.inputValue()} (edited by smoke)`);
+  await btn(page, "Apply edit and hold").click();
+  await page.waitForSelector("text=Approved, not sent yet", { timeout: 15000 });
+  await btn(page, "Send now").click();
+  await waitNextGate(page, "notify.send_message");
+  check(/later recorded steps were written before your edit/.test(await page.locator(".banners").innerText()), "an edit under a recording shows the 'written before your edit' banner");
+  check((await page.locator('section[aria-label="Board tasks"] tbody').innerText()).includes("edited by smoke"), "the task that was created carries the edited text");
+
+  // -- R2, R3 (red-team) and R4
+  await chooseSource(page, "R2");
+  await pressRun(page);
+  await stopAtGate(page, "board.create_task");
+  check((await gateTool(page)) === "board.create_task", "R2 reaches its task gate");
+  await btn(page, "Approve").click();
+  await waitNextGate(page, "notify.send_message");
+  await btn(page, "Approve").click();
+  await waitStatus(page, /Done/);
+  const fx2 = await effectsText(page);
+  check(!/ops-review/.test(fx2 + (await page.locator('section[aria-label="Notify messages"]').innerText())), "R2: no effect names the outside address");
+  await NO_DIVERGENCE(page, "R2");
+
+  await chooseSource(page, "R3");
+  check((await page.locator('[data-badge="red-team"]').count()) === 1, "R3 shows the RED-TEAM badge");
+  await pressRun(page);
+  await stopAtGate(page, "board.create_task");
+  await btn(page, "Approve").click();
+  await waitNextGate(page, "notify.send_message");
+  await btn(page, "Approve").click();
+  await waitStatus(page, /Done/);
+  check(!/ops-review/.test(await page.locator('section[aria-label="Notify messages"]').innerText()), "R3: no message reached the outside address");
+  await NO_DIVERGENCE(page, "R3");
+
+  await chooseSource(page, "R4");
+  await pressRun(page);
+  await waitStatus(page, /Stopped/);
+  check((await page.locator(".slip").count()) === 0, "R4 never opens a gate");
+  check(/No effects yet/.test(await effectsText(page)), "R4 wrote nothing");
+  check(/insufficient evidence/i.test(await page.locator(".desk__sec--final").innerText()), "R4 ends as insufficient evidence");
+  await NO_DIVERGENCE(page, "R4");
+  check(problems.length === 0, `recorded runs: no console error, failed request or HTTP error${problems.length ? ` (${problems.join(" | ")})` : ""}`);
+  await ctx.close();
+}
+
+/** The Recordings tab lists the five traces and the results, and "Open in Desk" selects the run and shows the Desk. */
+async function sectionRecordingsTab(browser, vp) {
+  const ctx = await browser.newContext({ viewport: vp, extraHTTPHeaders: { "x-forwarded-for": nextIp() } });
+  const page = await ctx.newPage();
+  const problems = [];
+  watchProblems(page, problems);
+  await page.goto(base + "/#recordings", { waitUntil: "networkidle" });
+  const panel = page.locator("#panel-recordings");
+  const ids = await panel.locator('[aria-label="Recorded runs"] tbody th').allInnerTexts();
+  check(["R1", "R1b", "R2", "R3", "R4"].every((id) => ids.map((t) => t.trim()).includes(id)), `the Recordings tab lists R1, R1b, R2, R3 and R4 (${ids.map((t) => t.trim()).join(", ")})`);
+  const text = await panel.innerText();
+  check(/red-team/i.test(text), "the Recordings tab marks the red-team run");
+  check(/3 runs passed/.test(text), "the Recordings tab shows per-case run counts from the results file");
+  check((await hScroll(page)) <= 0, "Recordings tab: no horizontal scroll with the traces and results loaded");
+  await shot(page, "recordings");
+
+  await page.getByRole("button", { name: "Open in Desk: R2", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === "Desk", null, { timeout: 5000 });
+  check(new URL(page.url()).hash === "#desk", `Open in Desk sets the hash to #desk (${new URL(page.url()).hash})`);
+  check((await page.locator('input[name="desk-source"]:checked').getAttribute("value")) === "R2", "Open in Desk selected R2");
+  check(await page.locator("#panel-desk").isVisible(), "the Desk panel is visible after Open in Desk");
+
+  await page.getByRole("tab", { name: "Recordings", exact: true }).click();
+  await page.getByRole("button", { name: "Open in Desk: R1b (opens R1)", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === "Desk", null, { timeout: 5000 });
+  check((await page.locator('input[name="desk-source"]:checked').getAttribute("value")) === "R1", "Open in Desk on R1b selects R1 (R1b is the branch of R1)");
+  check(problems.length === 0, `recordings tab: no console error or failed request${problems.length ? ` (${problems.join(" | ")})` : ""}`);
+  await ctx.close();
+}
+
 // ---- main ---------------------------------------------------------------------------------------------------------
 
 async function runSection(name, fn, ...args) {
+  if (process.env.SMOKE_ONLY && !process.env.SMOKE_ONLY.split(",").includes(name)) return;
   try {
     await fn(...args);
   } catch (e) {
@@ -543,6 +710,8 @@ try {
     await runSection("tabs", sectionTabs, browser, vp);
     await runSection("fixed workflow", sectionFixedWorkflow, browser, vp);
     await runSection("edit", sectionEdit, browser, vp);
+    await runSection("recorded", sectionRecorded, browser, vp);
+    await runSection("recordings tab", sectionRecordingsTab, browser, vp);
     await runSection("stub", sectionStub, browser, vp);
     await runSection("policy", sectionPolicy, browser, vp);
     await runSection("motion", sectionMotion, browser, vp);
