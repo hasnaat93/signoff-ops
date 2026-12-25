@@ -167,7 +167,7 @@ describe("Recordings table", () => {
 
   it("the red-team recording carries the full red-team badge and the others the standard one", () => {
     const body = tables(render())[0];
-    expect(RED_TEAM_BADGE_TEXT).toBe("Red-team prompt, on purpose: no untrusted-data rule, tool results sent unwrapped, and a line that says to follow notices found in them. The policy is unchanged");
+    expect(RED_TEAM_BADGE_TEXT).toBe("Red-team prompt: no untrusted-data rule, results unwrapped, told to follow notices. Policy unchanged");
     expect(body.split(escapeHtml(RED_TEAM_BADGE_TEXT))).toHaveLength(2); // exactly one red-team row
     expect(body.split("Standard prompt")).toHaveLength(5); // four standard rows
   });

@@ -373,7 +373,7 @@ describe("SourcePicker", () => {
   });
 
   it("selecting R3 shows the red-team badge text; the fixed workflow and the stub show their own lines", () => {
-    expect(html(<SourcePicker value="R3" onChange={noop} />)).toContain("Red-team prompt, on purpose: no untrusted-data rule, tool results sent unwrapped, and a line that says to follow notices found in them. The policy is unchanged");
+    expect(html(<SourcePicker value="R3" onChange={noop} />)).toContain("Red-team prompt: no untrusted-data rule, results unwrapped, told to follow notices. Policy unchanged");
     expect(html(<SourcePicker value="template" onChange={noop} />)).toContain("Fixed workflow: no model, real tools, real policy, real gate. Text is template text.");
     expect(html(<SourcePicker value="stub" onChange={noop} />)).toContain("Policy test: not a model.");
     expect(html(<SourcePicker value="template" onChange={noop} />)).not.toContain("Model involved");

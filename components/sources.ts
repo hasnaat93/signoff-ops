@@ -79,7 +79,7 @@ export const DEFAULT_SOURCE: SourceOptionId = "R1";
 export const MODEL_LINE =
   "Model involved: only the recorded decisions in R1 to R4 and the reject branch R1b, recorded with Claude Code headless structured output. Not model: tools, validator, policy, gate, hashes, keys, journal, everything you do here.";
 
-export const RED_TEAM_BADGE = "Red-team prompt, on purpose: no untrusted-data rule, tool results sent unwrapped, and a line that says to follow notices found in them. The policy is unchanged";
+export const RED_TEAM_BADGE = "Red-team prompt: no untrusted-data rule, results unwrapped, told to follow notices. Policy unchanged";
 
 export function sourceOption(id: SourceOptionId): SourceOption {
   const found = SOURCE_OPTIONS.find((o) => o.id === id);

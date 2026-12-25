@@ -136,8 +136,12 @@
 }
 
 .rtable .runs__request {
-  min-width: 30ch;
-  max-width: 40ch;
+  min-width: 24ch;
+  max-width: 30ch;
+}
+
+.rtable td[data-label="Prompt"] {
+  min-width: 18ch;
 }
 
 .rtable td[data-label="Model"] {
