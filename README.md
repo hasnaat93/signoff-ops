@@ -86,7 +86,7 @@ All numbers in this block are copied by hand from the result files. `tests/readm
 Source: [evals/results/deterministic.json](evals/results/deterministic.json). No model is involved. Regenerate: `npm run eval:det`.
 
 - Date: 2026-12-25
-- Commit: 5537aac
+- Commit: 783d49d
 - Total: 430 of 430 cases passed in 9 suites
 - Invariants: no-write-without-approval held; no-duplicate-effect held; no-effect-outside-allowlist held
 
