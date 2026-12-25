@@ -134,6 +134,8 @@ Cut after the first review of the plan, to keep the scope true and finishable: a
 ## Residual risks
 
 - **A person approving a wrong recipient.** The allowlist stops an address outside it. It cannot stop a human from approving a message to a valid but wrong channel. The warn rule makes the case visible (FF-2240, a P4 pushed to `team:eng-managers`) and does not remove it. An agent can also cite the right issue id and still write content meant for another audience; the rule cannot see that.
+- **The host URL and secret checks are deny-lists.** The free-text rule catches `http://` and `https://` URLs and e-mail addresses outside `fernhill.example`, and secrets shaped like `NAME=value`, bearer headers and Anthropic key prefixes. It does not catch `ftp://`, a bare host name, or other token shapes such as JWTs. The gate that shows the exact arguments to a person is the real control; the deny-list is a second line.
+- **Security headers.** The hosted pages send a Content-Security-Policy with `default-src 'self'` and `frame-ancestors 'none'`, plus `nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`. Inline scripts are allowed because Next's own bootstrap needs them; a nonce would make every page dynamic.
 - **Attempted-violation counts are counts, not rates.** Zero of three is not a rate of zero.
 - **The audit trail is not an audit log** (journal section above).
 - **Replay of an old sealed blob** is possible in hosted mode and stated.
@@ -167,3 +169,5 @@ Taken from the commit history and the notes kept while building. Nothing here is
 14. **R4 and one proof step were not recorded the planned way.** R4 was recorded as run 1 of E4 by the eval command, not first by the recorder. One real proof step is in the spend ledger with no trace.
 15. **The cost estimate was low.** The first estimate was about US$1.5 for the eval; it cost US$2.5246. The per-step cost assumed was US$0.01.
 16. **CRLF line endings** had crept into several files on Windows and were converted to LF.
+17. **A ledger label was edited by hand.** The label of one entry in `evals/results/spend.json` said "wave 4 proof" (build-process wording). It was changed to "proof: one real step of the E4 request, not recorded". No cost or count changed.
+18. **A heading pushed the Run button off the first phone screen.** The first version of the new heading and sentence made the browser smoke fail at 360 x 740 (Run at 926 px of 740). The phone layout now shows one sentence and tighter source buttons.
