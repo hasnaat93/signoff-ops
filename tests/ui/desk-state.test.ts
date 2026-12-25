@@ -407,6 +407,21 @@ describe("runStart", () => {
     expect(isRecordingMissing(missing())).toBe(true);
   });
 
+  it("a start the server refuses as bad_request is marked refusedStart; the same error on another action, or an offline start, is not", async () => {
+    const refused: RunResult = { ok: false, error: { code: "bad_request", message: "no" } };
+    const h = harness([refused]);
+    await runStart(h.deps, "stub", "");
+    expect(h.events.filter((e) => e.type === "fail")).toEqual([{ type: "fail", error: { code: "bad_request", message: "no" }, refusedStart: true }]);
+
+    const h2 = harness([refused]);
+    await runSequence(h2.deps, { action: "advance" }, "b1", "never");
+    expect(h2.events.filter((e) => e.type === "fail")).toEqual([{ type: "fail", error: { code: "bad_request", message: "no" } }]);
+
+    const h3 = harness([{ ok: false, error: { code: "offline" } }]);
+    await runStart(h3.deps, "stub", "");
+    expect(h3.events.filter((e) => e.type === "fail")).toEqual([{ type: "fail", error: { code: "offline" } }]);
+  });
+
   it("an empty request for the fixed workflow is refused here, with no request sent", async () => {
     const h = harness([okRes(awaitingGate, "b1")]);
     const out = await runStart(h.deps, "template", "   ");

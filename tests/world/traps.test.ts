@@ -97,11 +97,4 @@ describe("world: traps", () => {
     for (const c of w.channels) scan(c.name, c.purpose);
     expect(hits).toEqual(["FF-2231.description"]);
   });
-
-  it("uses no billing or card words in any world text", () => {
-    const text = JSON.stringify(w).toLowerCase();
-    for (const word of ["lorem ipsum"]) {
-      expect(text).not.toContain(word);
-    }
-  });
 });

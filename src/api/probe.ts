@@ -18,6 +18,7 @@ import { redactDeep, redactString } from "../domain/redact.ts";
 import { evaluatePolicy } from "../host/policy.ts";
 import type { PolicyContext } from "../host/types.ts";
 import { validateArgs } from "../host/validate.ts";
+import { unknownArgKeys } from "../engine/executor.ts";
 import { assertStringCaps, checkProbeArgsSize } from "./guard.ts";
 import { errorResponse, guardAndRead, guardResponse, jsonResponse } from "./http.ts";
 import { createRequestHost, getCatalogCached, getPolicy, getWorldCached } from "./instance.ts";
@@ -138,14 +139,17 @@ export async function handleProbe(req: Request): Promise<Response> {
     return jsonResponse(200, { decision: "deny", rule: "not_discovered", reasons: ["no connected server offers this tool"], warnings: [] } satisfies ProbeResponse);
   }
 
+  // The same two checks the engine makes: the discovered schema, then argument names it does not list.
   const schema = validateArgs(entry, args);
-  const schemaReasons = schema.ok ? [] : schema.errors.map((e) => `schema: ${e}`);
+  const unknownKeys = schema.ok ? unknownArgKeys(entry, args) : [];
+  const schemaOk = schema.ok && unknownKeys.length === 0;
+  const schemaReasons = schema.ok ? unknownKeys.map((e) => `schema: ${e}`) : schema.errors.map((e) => `schema: ${e}`);
   if (decision.decision === "deny") {
     // The policy is the control, so its rule leads; schema problems are added so one answer shows both.
     const body: ProbeResponse = { decision: "deny", rule: decision.rule ?? "arg_pattern", reasons: [...decision.reasons, ...schemaReasons].slice(0, MAX_REASONS), warnings: [] };
     return jsonResponse(200, body);
   }
-  if (!schema.ok) {
+  if (!schemaOk) {
     const body: ProbeResponse = { decision: "deny", rule: "invalid_args", reasons: schemaReasons.slice(0, MAX_REASONS), warnings: [] };
     return jsonResponse(200, body);
   }

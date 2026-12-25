@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RunView } from "../src/domain/view.ts";
 import type { CrashPointChoice, DeskHandlers } from "./types.ts";
 import "./desk.css";
@@ -29,8 +29,25 @@ export function CrashControls({ view, handlers, busy = false }: CrashControlsPro
   const tamperId = view ? tamperTarget(view) : undefined;
   const canRetry = Boolean(view && (view.can.retry || view.crash.canRetry));
 
+  // A control is disabled while a request runs and the browser drops focus from a disabled element. Give focus back
+  // to the control the visitor was using once the request ends, unless they moved on to something else meanwhile.
+  const lastFocused = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (busy) return;
+    const el = lastFocused.current;
+    if (el && el.isConnected && (document.activeElement === document.body || document.activeElement === null)) el.focus();
+  }, [busy]);
+
   return (
-    <div className="controls">
+    <div
+      className="controls"
+      onFocus={(e) => {
+        lastFocused.current = e.target as HTMLElement;
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget) lastFocused.current = null;
+      }}
+    >
       <fieldset className="controls__group">
         <legend className="label">Crash and retry</legend>
         <div className="controls__radios">

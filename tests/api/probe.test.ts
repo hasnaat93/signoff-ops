@@ -183,6 +183,16 @@ describe("POST /api/probe: writes never run", () => {
     expect(body.reasons.join(" ")).toContain("missing required argument");
   });
 
+  it("an extra argument is refused as the engine refuses it, for a write and for a read", async () => {
+    const write = await probe("notify.send_message", { ...GOOD_ARGS["notify.send_message"], cc: "x" });
+    expect(write).toMatchObject({ decision: "deny", rule: "invalid_args" });
+    expect(write.hash).toBeUndefined();
+    expect(write.reasons.join(" ")).toContain('unexpected argument "cc"');
+    const read = await probe("tracker.get_issue", { id: "FF-2214", extra: 1 });
+    expect(read).toMatchObject({ decision: "deny", rule: "invalid_args" });
+    expect(read.result).toBeUndefined();
+  });
+
   it("the host's idempotency key cannot be supplied by the visitor", async () => {
     const body = await probe("notify.send_message", { ...GOOD_ARGS["notify.send_message"], idempotency_key: "ik_visitor0000000000" });
     expect(body).toMatchObject({ decision: "deny", rule: "invalid_args" });

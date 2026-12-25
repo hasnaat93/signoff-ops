@@ -1156,3 +1156,60 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* A closed disclosure must look like one: a marker that turns when it opens, and a hover state. */
+.steps summary,
+.limits summary,
+.step__result summary {
+  position: relative;
+  padding-left: 22px;
+  list-style: none;
+}
+
+.steps summary::-webkit-details-marker,
+.limits summary::-webkit-details-marker,
+.step__result summary::-webkit-details-marker {
+  display: none;
+}
+
+.steps summary::before,
+.limits summary::before,
+.step__result summary::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -5px;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent currentColor;
+  transition: transform 0.12s ease-out;
+}
+
+.steps details[open] > summary::before,
+.limits[open] > summary::before,
+.limits details[open] > summary::before,
+.step__result[open] > summary::before,
+.step__result details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.steps summary:hover,
+.limits summary:hover,
+.step__result summary:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps summary::before,
+  .limits summary::before,
+  .step__result summary::before {
+    transition: none;
+  }
+}
+
+.steps__hint {
+  margin: 0 0 4px;
+}

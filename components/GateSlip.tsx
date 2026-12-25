@@ -78,6 +78,10 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
   const actionsRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(initialEditing);
   const [reason, setReason] = useState("");
+  const formRef = useRef<HTMLDivElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  /** Focus moves with the visitor: into the form when they open it, back to the Edit button when they cancel. */
+  const focusMove = useRef<"into" | "back" | null>(null);
   const approval = gate.approval;
   const denied = gate.policy.decision === "deny";
   const focusKey = `${gate.stepId}:${approval?.hash ?? "none"}`;
@@ -85,6 +89,12 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
   useEffect(() => {
     if (focusOnShow) headingRef.current?.focus();
   }, [focusKey, focusOnShow]);
+
+  useEffect(() => {
+    if (focusMove.current === "into") formRef.current?.querySelector<HTMLElement>("input, select, textarea")?.focus();
+    else if (focusMove.current === "back") editButtonRef.current?.focus();
+    focusMove.current = null;
+  }, [editing]);
 
   const live = approval && (approval.state === "pending" || approval.state === "approved");
   const left = useCountdown(live ? approval.remainingMs : undefined, focusKey);
@@ -150,6 +160,7 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
         ) : null}
 
         {editing ? (
+          <div ref={formRef}>
           <EditForm
             key={focusKey}
             schema={gate.inputSchema}
@@ -157,12 +168,16 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
             idPrefix={idPrefix}
             busy={busy}
             canHold={!denied && gate.canHold && gate.canApprove}
-            onCancel={() => setEditing(false)}
+            onCancel={() => {
+              focusMove.current = "back";
+              setEditing(false);
+            }}
             onSubmit={(args, hold) => {
               setEditing(false);
               handlers.onDecide(gate.stepId, "edit", args, undefined, hold || undefined);
             }}
           />
+          </div>
         ) : null}
 
         {controls.reject && gate.rejectReasonEditable ? (
@@ -213,7 +228,16 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
               </button>
             ) : null}
             {controls.edit ? (
-              <button type="button" className="btn btn--main" disabled={busy} onClick={() => setEditing(true)}>
+              <button
+                type="button"
+                className="btn btn--main"
+                ref={editButtonRef}
+                disabled={busy}
+                onClick={() => {
+                  focusMove.current = "into";
+                  setEditing(true);
+                }}
+              >
                 Edit
               </button>
             ) : null}

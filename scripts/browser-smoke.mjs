@@ -371,6 +371,27 @@ async function sectionEdit(browser, vp) {
   await page.goto(base + "/", { waitUntil: "networkidle" });
   await newFixedRun(page, "latest P2");
   const before = await stampHash(page);
+
+  // Keyboard focus stays on a run control after it is used (the control is disabled while the request runs).
+  const flaky = page.getByLabel("Flaky notify service");
+  await flaky.focus();
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => document.activeElement?.tagName === "INPUT" && document.activeElement.type === "checkbox", null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(800);
+  check(await flaky.evaluate((e) => e === document.activeElement && e.checked), "the Flaky checkbox is on and still has focus after one Space");
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(800);
+  check(await flaky.evaluate((e) => e === document.activeElement && !e.checked), "a second Space turns it off again");
+
+  // Keyboard focus follows Edit into the form and Cancel back to the Edit button.
+  await btn(page, "Edit").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check(await page.evaluate(() => Boolean(document.activeElement?.closest(".editform"))), "pressing Enter on Edit moves focus into the edit form");
+  await btn(page, "Cancel").click();
+  await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.activeElement?.textContent?.trim() === "Edit"), "Cancel returns focus to the Edit button");
+
   await btn(page, "Edit").click();
   const title = page.locator('.editform [id$="-f-title"]');
   await title.waitFor({ state: "visible", timeout: 5000 });

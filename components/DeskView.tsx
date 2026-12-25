@@ -147,6 +147,7 @@ export function DeskView(props: DeskViewProps) {
 
           {view && view.steps.length > 0 ? (
             <Section id="desk-steps-h" title="Calls" className="desk__sec--steps">
+              <p className="muted steps__hint">Click a call to see its arguments, the policy decision and the result.</p>
               <ol className="steps">
                 {view.steps.map((s, n) => (
                   <li key={s.id} className="steps__item">

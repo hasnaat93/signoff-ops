@@ -72,7 +72,7 @@ A replay shows that the gate and tools behave as recorded. It says nothing new a
 
 ### MCP in memory on Vercel, no public MCP
 
-Hosted, the three servers are created per request over the SDK's in-memory transport, from a cached seeded world plus the effects ledger held in the sealed state. There is no HTTP MCP transport anywhere, so there is no public MCP endpoint to abuse; `tests/build/no-public-mcp.test.ts` checks the build manifest and that `POST /mcp` and `/api/mcp` are 404. Only the notify server has a stdio entry point, used by the local process-kill test. The other two are in-memory only. The probe on the Policy tab runs reads on the synthetic data and never executes a write.
+Hosted, the three servers are created per request over the SDK's in-memory transport, from a cached seeded world plus the effects ledger held in the sealed state. There is no HTTP MCP transport anywhere, so there is no public MCP endpoint to abuse; `tests/build/no-public-mcp.test.ts` checks the build manifest and that `POST /mcp` and `/api/mcp` are 404. Only the notify server has a stdio entry point, used by the local process-kill test. The other two are in-memory only. The probe on the Policy tab runs reads on the synthetic data and never executes a write. It applies the same argument checks as the engine, including the refusal of argument names the schema does not list, so a probe and a real run give the same answer for the same arguments.
 
 ### JSON import bundled, fs reads traced
 
@@ -141,7 +141,7 @@ Cut early, before the build, to keep the scope true and finishable: a SQLite sto
 - **Replay of an old sealed blob** is possible in hosted mode and stated.
 - **Rate limiting** is per instance and best effort.
 - **Untested:** the live Messages API driver, the browser smoke against the hosted site (it runs against `next start`), the business-key fallback, multi-instance rate limiting, and whether the extra environment variables the `claude` child inherited change its behaviour (see Mistakes).
-- **CI runs on GitHub, on Linux.** The workflow in `.github/workflows/ci.yml` ran green on the commit that added the browser smoke (run 51730286352), including `npm run smoke:run` with the Chrome that the runner ships. Later commits change the workflow (the result gate), so read the latest run on the Actions tab rather than this line. `npm ci` was not run on this Windows machine.
+- **CI runs on GitHub, on Linux.** The workflow in `.github/workflows/ci.yml` (https://github.com/hasnaat93/signoff-ops/actions/workflows/ci.yml) runs the type check, the tests, the evals without a model, the production build and `npm run smoke:run` with the Chrome that the runner ships. Read the latest run on that page. `npm ci` was not run on this Windows machine.
 
 ## Checks that run only on this machine
 
