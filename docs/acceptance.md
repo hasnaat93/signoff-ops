@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Portfolio project by Hasnat Ahmed. Synthetic data throughout. These 26 criteria were written before the code ([plan.md](plan.md) section 2) and corrected where the build ended up different; the corrections are named in [design.md](design.md). Each one maps to a test or eval file that exists, and `tests/acceptance-map.test.ts` fails if a criterion is missing, a proof file is missing or does not name its id, or the "Run with" cell does not match where the proof file lives.
+Portfolio project by Hasnat Ahmed. Synthetic data throughout. These 26 criteria were written before the code and corrected where the build ended up different; the corrections are named in [design.md](design.md). Each one maps to a test or eval file that exists, and `tests/acceptance-map.test.ts` fails if a criterion is missing, a proof file is missing or does not name its id, or the "Run with" cell does not match where the proof file lives.
 
 How to read the table:
 
@@ -56,5 +56,5 @@ Three properties are enforced by the host, so a model cannot fail them. They are
 
 - **Model results are not criteria.** The model eval (`npm run eval:model`, local, costs money) and the recordings are described in the README and [design.md](design.md). They are counts at n = 3, published with their failures, and are not part of this table. A replay is never an eval score.
 - **The Messages API driver has not been run live.** AC-19 is a contract test against a fake server.
-- **CI has not run on GitHub.** `.github/workflows/ci.yml` runs the commands in the order `npm ci`, `npm run typecheck`, `npm test`, `npm run eval:det`, `npm run build`, `npm run test:build`, `npm run smoke:run` once the repository is pushed. AC-09 (`npm run test:local`) is not in it.
-- **Hosted behaviour on Vercel is untested** until it is deployed.
+- **CI runs on GitHub, on Linux.** `.github/workflows/ci.yml` runs `npm ci`, `npm run typecheck`, `npm test`, `npm run eval:det`, the result gate, `npm run build`, `npm run test:build` and `npm run smoke:run`. AC-09 (`npm run test:local`) is not in it. The latest run is on the Actions tab.
+- **Hosted behaviour is only partly tested.** The site is deployed. Its API was probed by hand (tampered seals, a cross-origin post, `/mcp` answering 404). The browser smoke runs against `next start`, not against the hosted site.

@@ -20,7 +20,7 @@ Most of the work is reading and drafting, which a model can do. The risk is in t
 
 ## What this project builds
 
-One workflow: "Triage the latest open P1 or P2 issue, prepare a technical analysis, create a development task with acceptance criteria, and notify the responsible team." The agent reads freely. Each write (a board task, a team message) stops at an approval slip that shows the exact arguments. A policy file decides what is a read, what is a write and what is refused. Services are simulated in memory, so nothing leaves the machine. The design is in `docs/design.md` and the numbered acceptance criteria are in `docs/acceptance.md`.
+One workflow: "Triage the latest open P1 or P2 issue, prepare a technical analysis, create a development task with acceptance criteria, and notify the responsible team." The agent reads freely. Each write (a board task, a team message) stops at an approval slip that shows the exact arguments. A policy file decides what is a read, what is a write and what is refused. Services are simulated in memory, so nothing leaves the machine. The design is in [docs/design.md](design.md) and the numbered acceptance criteria are in [docs/acceptance.md](acceptance.md).
 
 ## Baseline
 

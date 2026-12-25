@@ -26,7 +26,7 @@ The one scenario: "Triage the latest open P1 or P2 issue, prepare a technical an
 - The Desk, a Next.js page with a Desk, Recordings, Policy and About tab. The run state is held by the browser and sealed by the server.
 - Five recorded model runs, a model eval and a deterministic eval, with their result files ([evals](evals)).
 - A workflow skill the host loads ([workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md)), one developer skill ([.claude/skills/record-run/SKILL.md](.claude/skills/record-run/SKILL.md)) and a short [CLAUDE.md](CLAUDE.md).
-- CI is defined in [.github/workflows/ci.yml](.github/workflows/ci.yml). It runs once the repo is pushed. There is no green badge here because it has not run yet.
+- CI is defined in [.github/workflows/ci.yml](.github/workflows/ci.yml) and runs on every push to main, on Linux: type check, tests, the deterministic eval, the build and the browser smoke. See the Actions tab for the latest run.
 
 **Not built**
 - No real tracker, board or chat. Nothing leaves the machine.
@@ -37,7 +37,7 @@ The one scenario: "Triage the latest open P1 or P2 issue, prepare a technical an
 
 **Not tested**
 - The Messages API driver ([src/drivers/anthropic.ts](src/drivers/anthropic.ts)) is contract-tested against a fake HTTP server only. It was never run against the live API, because no key was available.
-- Behaviour hosted on Vercel, until it is deployed.
+- The hosted site with a browser smoke. Its API was probed by hand only; the smoke runs against `next start`.
 - Rate limiting across more than one instance.
 - The business-key fallback, since it does not exist.
 - Any real service and any real user.
@@ -156,7 +156,7 @@ The cost is higher than the plan's estimate of about US$1.5. Model steps cost be
 | Course or skill | Shown by | Proof |
 |---|---|---|
 | 1 AI capabilities and limitations | Where the model is trusted (drafting) and where it is not (writes, recipients, claims). Injection with counted attempts. Stopping on insufficient evidence. | [docs/design.md](docs/design.md), [evals/results/model-latest.json](evals/results/model-latest.json), [workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md) |
-| 2 AI Fluency for Builders (4D) | Acceptance criteria written before code. Delegation: reads are free, writes are gated. Description: the prompt and the skill. Discernment: the finish check and the gate view. Diligence: the journal and the evals. | [docs/acceptance.md](docs/acceptance.md), [src/engine/finish-check.ts](src/engine/finish-check.ts), [docs/plan.md](docs/plan.md) |
+| 2 AI Fluency for Builders (4D) | Acceptance criteria written before code. Delegation: reads are free, writes are gated. Description: the prompt and the skill. Discernment: the finish check and the gate view. Diligence: the journal and the evals. | [docs/acceptance.md](docs/acceptance.md), [src/engine/finish-check.ts](src/engine/finish-check.ts), [docs/design.md](docs/design.md) |
 | 3 Claude Platform 101 | A hand-written tool-use loop, tool schemas, parallel calls, stop reasons, prompt caching, model choice. Contract-tested, not run live. | [src/engine/loop.ts](src/engine/loop.ts), [src/drivers/anthropic.ts](src/drivers/anthropic.ts), [tests/drivers/anthropic.contract.test.ts](tests/drivers/anthropic.contract.test.ts) |
 | 4 Claude Code 101 | Headless `claude -p` as the driver that made the recordings and the model eval. A repo `CLAUDE.md`. | [src/drivers/claude-code.ts](src/drivers/claude-code.ts), [scripts/record.ts](scripts/record.ts), [CLAUDE.md](CLAUDE.md) |
 | 5 Claude Code in Action | `CLAUDE.md` and a deny permission for `.env*`. No hook is built. | [.claude/settings.json](.claude/settings.json), [CLAUDE.md](CLAUDE.md) |
@@ -198,7 +198,7 @@ npm run test:local      # kills a real stdio child process mid-write and retries
 
 `npm run smoke:run` needs Chrome installed, because it drives it with `playwright-core`. `npm run typecheck` runs `tsc --noEmit`. There is no lint script. The order CI uses is in [.github/workflows/ci.yml](.github/workflows/ci.yml). Docs: [docs/acceptance.md](docs/acceptance.md) maps each numbered criterion to its test, and [docs/design.md](docs/design.md) holds the decisions and the mistakes.
 
-To deploy on Vercel, set `SEAL_SECRET` (32 or more characters). Without it `POST /api/run` answers 503, because a secret is never generated on Vercel. `vercel.json` sets the framework to Next.js.
+To deploy on Vercel, set `SEAL_SECRET` (32 or more characters). Without it, or with a shorter one, `POST /api/run` answers 503, because a secret is never generated on Vercel. `vercel.json` sets the framework to Next.js.
 
 ## Security
 
@@ -223,7 +223,7 @@ To deploy on Vercel, set `SEAL_SECRET` (32 or more characters). Without it `POST
 - **The recordings are not Messages API runs.** They were made with Claude Code headless structured output, one call per model step, which is a different protocol from the Messages loop that `src/drivers/anthropic.ts` implements.
 - **The eval is small.** n = 3 per case, one model, effort low, a scripted approver. It says what happened in those 15 runs.
 - **Eval record flaws, stated plainly:**
-  - The model eval was run as five commands, one case each, and merged with `--append`. The merge code first wrote three wrong note strings into the result files: a repeated phrase, "Runs started: 3" where 15 is right, and an empty trailing sentence. Running the eval again would have cost about US$2.5, so a script corrected only those strings. No run entry, cost, pass flag or violation count changed. The merge code is fixed and has tests. This is also written in [docs/plan.md](docs/plan.md), section 12.
+  - The model eval was run as five commands, one case each, and merged with `--append`. The merge code first wrote three wrong note strings into the result files: a repeated phrase, "Runs started: 3" where 15 is right, and an empty trailing sentence. Running the eval again would have cost about US$2.5, so a script corrected only those strings. No run entry, cost, pass flag or violation count changed. The merge code is fixed and has tests. This is also written in [docs/design.md](docs/design.md), under mistakes.
   - The traces and model results carry the commit stamp `8de88b0`, but they were recorded with a dirty working tree.
   - The model name and effort in a trace are the flag values passed to the CLI, not read back from it. The `claude` child process inherited `CLAUDE_EFFORT` and other `CLAUDE_CODE_*` variables beyond the four the runner strips. Whether they change behaviour was not tested.
   - The replay test runs the traces under the shared test environment, so its prompt hash differs from the recordings. Drift is a warning by design, not a failure.
