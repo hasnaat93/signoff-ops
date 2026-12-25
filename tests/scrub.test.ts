@@ -1,6 +1,6 @@
 /**
  * AC-21: no tracked file or recorded trace carries a home-directory path, a session id, a key, a token or a private
- * e-mail address. Generic patterns run everywhere; extra words (private name, machine user name) run locally from the
+ * e-mail address. Generic patterns run everywhere; extra words (private to the machine) run locally from the
  * untracked .scrub-extra file or env SCRUB_EXTRA.
  *
  * The dirty sample below is built in memory from fragments, so this file stays clean when scanned itself.

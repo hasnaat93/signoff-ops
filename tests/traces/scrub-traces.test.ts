@@ -1,7 +1,7 @@
 /**
  * AC-21 for the recorded files: every trace and every result file passes the scrub scanner and its schema, and the
  * planted fake token never appears unredacted in a trace or a result. The scanner is tests/helpers/scrub.ts; extra words
- * (machine user name, private) come from the untracked .scrub-extra file or env SCRUB_EXTRA, as in tests/scrub.test.ts.
+ * (private to the machine) come from the untracked .scrub-extra file or env SCRUB_EXTRA, as in tests/scrub.test.ts.
  */
 import fs from "node:fs";
 import path from "node:path";

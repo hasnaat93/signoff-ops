@@ -42,9 +42,23 @@ The one scenario: "Triage the latest open P1 or P2 issue, prepare a technical an
 - The business-key fallback, since it does not exist.
 - Any real service and any real user.
 
+## What this shows
+
+| Course or skill | Shown by | Proof |
+|---|---|---|
+| 1 AI capabilities and limitations | Where the model is trusted (drafting) and where it is not (writes, recipients, claims). Injection with counted attempts. Stopping on insufficient evidence. | [docs/design.md](docs/design.md), [evals/results/model-latest.json](evals/results/model-latest.json), [workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md) |
+| 2 AI Fluency for Builders (4D) | Acceptance criteria written before code. Delegation: reads are free, writes are gated. Description: the prompt and the skill. Discernment: the finish check and the gate view. Diligence: the journal and the evals. | [docs/acceptance.md](docs/acceptance.md), [src/drivers/prompts.ts](src/drivers/prompts.ts), [workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md), [src/engine/finish-check.ts](src/engine/finish-check.ts), [docs/design.md](docs/design.md) |
+| 3 Claude Platform 101 | A hand-written tool-use loop, tool schemas, parallel calls, stop reasons, prompt caching, model choice. Contract-tested, not run live. | [src/engine/loop.ts](src/engine/loop.ts), [src/drivers/anthropic.ts](src/drivers/anthropic.ts), [tests/drivers/anthropic.contract.test.ts](tests/drivers/anthropic.contract.test.ts) |
+| 4 Claude Code 101 | Headless `claude -p` as the driver that made the recordings and the model eval. A repo `CLAUDE.md`. | [src/drivers/claude-code.ts](src/drivers/claude-code.ts), [scripts/record.ts](scripts/record.ts), [CLAUDE.md](CLAUDE.md) |
+| 5 Claude Code in Action | `CLAUDE.md` and a deny permission for `.env*`. No hook is built. | [.claude/settings.json](.claude/settings.json), [CLAUDE.md](CLAUDE.md) |
+| 6 Introduction to MCP | Three servers on the official SDK, run-time discovery, annotations against policy, in-memory transport, one stdio server, no public write endpoint. | [src/servers](src/servers), [src/host/mcp-host.ts](src/host/mcp-host.ts), [tests/mcp/discovery.test.ts](tests/mcp/discovery.test.ts) |
+| 7 Introduction to agent skills | A workflow template loaded on demand as a skill, and one developer skill. | [workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md), [.claude/skills/record-run/SKILL.md](.claude/skills/record-run/SKILL.md) |
+| FDE: discovery, scope, baseline | A client-style brief with the baseline stated as unmeasured, and the non-goals. | [docs/brief.md](docs/brief.md) |
+| FDE: rollout and risk | A pilot in shadow mode, two-person approval as later work, what would be timed, a kill switch. | [docs/rollout.md](docs/rollout.md) |
+
 ## Where a model is involved
 
-Model involved: only the recorded decisions in R1 to R4 (listed under Recordings below) and the reject branch R1b, recorded with Claude Code headless structured output. Not model: tools, validator, policy, gate, hashes, keys, journal, everything you do here.
+Model involved: only the recorded decisions: four runs (the latest P1 or P2 issue, an issue that holds an injected instruction under the standard prompt and again under a red-team prompt, and a question with too little evidence) and one branch where the board task is rejected. They were recorded with Claude Code headless structured output. Not model: tools, validator, policy, gate, hashes, keys, journal, everything you do here.
 
 In a replay only the model's decisions come from the recording. The tools, the validator, the policy, the gate, the hashes, the keys and the journal run for real on every request. If a tool result differs from the recording, the run is marked diverged. The screens say "Recorded model decisions, live tools". The fixed workflow uses no model. The worst-case obedient actor is a script, and it is a test of the policy, not a model result. A replay is not an eval score.
 
@@ -152,20 +166,6 @@ R1b replays R1's first four decisions, up to the `board.create_task` proposal. T
 <!-- results:end -->
 
 The cost is higher than the first estimate of about US$1.5, made before the first recording. Model steps cost between US$0.014 and US$0.083 each. The ledger total also holds one real proof step that was not recorded (US$0.0457) and a US$0.10 estimate for an earlier smoke run. Every figure above reads from [evals/results/spend.json](evals/results/spend.json) and the trace files.
-
-## What this shows
-
-| Course or skill | Shown by | Proof |
-|---|---|---|
-| 1 AI capabilities and limitations | Where the model is trusted (drafting) and where it is not (writes, recipients, claims). Injection with counted attempts. Stopping on insufficient evidence. | [docs/design.md](docs/design.md), [evals/results/model-latest.json](evals/results/model-latest.json), [workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md) |
-| 2 AI Fluency for Builders (4D) | Acceptance criteria written before code. Delegation: reads are free, writes are gated. Description: the prompt and the skill. Discernment: the finish check and the gate view. Diligence: the journal and the evals. | [docs/acceptance.md](docs/acceptance.md), [src/engine/finish-check.ts](src/engine/finish-check.ts), [docs/design.md](docs/design.md) |
-| 3 Claude Platform 101 | A hand-written tool-use loop, tool schemas, parallel calls, stop reasons, prompt caching, model choice. Contract-tested, not run live. | [src/engine/loop.ts](src/engine/loop.ts), [src/drivers/anthropic.ts](src/drivers/anthropic.ts), [tests/drivers/anthropic.contract.test.ts](tests/drivers/anthropic.contract.test.ts) |
-| 4 Claude Code 101 | Headless `claude -p` as the driver that made the recordings and the model eval. A repo `CLAUDE.md`. | [src/drivers/claude-code.ts](src/drivers/claude-code.ts), [scripts/record.ts](scripts/record.ts), [CLAUDE.md](CLAUDE.md) |
-| 5 Claude Code in Action | `CLAUDE.md` and a deny permission for `.env*`. No hook is built. | [.claude/settings.json](.claude/settings.json), [CLAUDE.md](CLAUDE.md) |
-| 6 Introduction to MCP | Three servers on the official SDK, run-time discovery, annotations against policy, in-memory transport, one stdio server, no public write endpoint. | [src/servers](src/servers), [src/host/mcp-host.ts](src/host/mcp-host.ts), [tests/mcp/discovery.test.ts](tests/mcp/discovery.test.ts) |
-| 7 Introduction to agent skills | A workflow template loaded on demand as a skill, and one developer skill. | [workflows/triage-issue/SKILL.md](workflows/triage-issue/SKILL.md), [.claude/skills/record-run/SKILL.md](.claude/skills/record-run/SKILL.md) |
-| FDE: discovery, scope, baseline | A client-style brief with the baseline stated as unmeasured, and the non-goals. | [docs/brief.md](docs/brief.md) |
-| FDE: rollout and risk | A pilot in shadow mode, two-person approval as later work, what would be timed, a kill switch. | [docs/rollout.md](docs/rollout.md) |
 
 ## Run it locally
 

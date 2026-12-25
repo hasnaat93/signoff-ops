@@ -121,6 +121,16 @@ describe("reducer", () => {
     expect(s.error).toEqual({ code: "offline" });
   });
 
+  it("a refused start clears the run on screen, because it is not the one asked for", () => {
+    let s = deskReducer(fresh(), { type: "progress", sealed: "b1", view: awaitingGate, at: 5 });
+    s = deskReducer(s, { type: "fail", error: { code: "bad_request" }, refusedStart: true });
+    expect(s.view).toBeNull();
+    expect(s.sealed).toBeNull();
+    expect(s.viewAt).toBeNull();
+    expect(s.verify).toBeNull();
+    expect(s.error).toEqual({ code: "bad_request" });
+  });
+
   it("a verify result is remembered with its first bad index; a new run clears it", () => {
     let s = deskReducer(fresh(), { type: "progress", sealed: "b1", view: awaitingGate, at: 1 });
     s = deskReducer(s, { type: "verify_result", result: { ok: false, firstBadIndex: 4, reason: "broken" } });

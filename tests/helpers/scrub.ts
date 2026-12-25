@@ -1,7 +1,7 @@
 /**
  * Scrub scanner (AC-21). Pure: takes files, returns findings. tests/scrub.test.ts feeds it the repo.
  *
- * Generic rules run everywhere (CI included). Extra literal words (private name, machine user name) come from the
+ * Generic rules run everywhere (CI included). Extra literal words (private to the machine) come from the
  * untracked file .scrub-extra and the env SCRUB_EXTRA; they are never written into a tracked file, so a finding for an
  * extra word prints only its index, not the word.
  *
