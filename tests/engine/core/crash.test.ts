@@ -29,6 +29,7 @@ describe("AC-08: an injected crash at either point, then retry: exactly one effe
       expect(s.armedCrash).toBeUndefined();
       expect(s.steps.find((x) => x.id === id)?.status).toBe("crashed");
       expect(env.writeCalls()).toHaveLength(0);
+      expect(s.steps.find((x) => x.id === id)?.attempts).toBe(0);
       expect(s.effects).toHaveLength(0);
       const types = s.journal.map((e) => e.type);
       expect(types.slice(-2)).toEqual(["intent_logged", "crash_injected"]);
@@ -55,6 +56,8 @@ describe("AC-08: an injected crash at either point, then retry: exactly one effe
       s = await env.approve(s, id);
       expect(s.status).toBe("crashed");
       expect(env.writeCalls()).toHaveLength(1);
+      // the service was called once before the crash, and the row says so
+      expect(s.steps.find((x) => x.id === id)?.attempts).toBe(1);
       // the two parts of the document disagree, exactly as docs/design.md describes
       expect(s.effects).toHaveLength(1);
       expect(s.journal.map((e) => e.type)).not.toContain("effect_recorded");

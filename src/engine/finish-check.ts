@@ -91,7 +91,8 @@ export function checkFinish(state: RunState, finish: Finish): FinishCheck {
   const read = readEvidenceIds(state);
   const unread = [...new Set(finish.evidence.filter((id) => !read.has(id)))];
   if (unread.length > 0) problems.push(`Evidence cites ids the run never read: ${unread.join(", ")}.`);
-  else passed.push(FINISH_CHECKS.evidence);
+  // With no evidence cited there is nothing to check, so the check is not listed as passed.
+  else if (finish.evidence.length > 0) passed.push(FINISH_CHECKS.evidence);
 
   if (finish.status !== "done") {
     if (finish.actions.length > 0) problems.push(`A ${finish.status} finish must not claim writes, but it lists ${finish.actions.length}.`);

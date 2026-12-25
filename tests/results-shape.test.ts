@@ -44,7 +44,8 @@ describe("AC-26: evals/results/*.json", () => {
       for (const run of c.runs) {
         // a pass has no failed check and a fail names at least one
         expect(run.pass, `${f} ${c.case} run ${run.run}`).toBe(run.failedChecks.length === 0);
-        for (const name of run.failedChecks) expect(c.passChecks).toContain(name);
+        // an undecided run names why it cannot be decided; any other failed check is one of the case's pass checks
+        for (const name of run.failedChecks) if (!name.startsWith("undecided: ")) expect(c.passChecks).toContain(name);
       }
     }
     const spent = r.cases.flatMap((c) => c.runs).reduce((a, run) => a + run.costUsd, 0);

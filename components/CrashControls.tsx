@@ -86,7 +86,9 @@ export function CrashControls({ view, handlers, busy = false }: CrashControlsPro
             ))}
           </select>
         </label>
-        <p className="muted controls__note">Each call is tried up to 3 times with the same key. Three or more failures use them up and the step fails.</p>
+        <p className="muted controls__note">
+          {view ? "" : "Start a run first: this setting belongs to a run and is off until there is one. "}Each call is tried up to 3 times with the same key. Three or more failures use them up and the step fails.
+        </p>
       </fieldset>
 
       <div className="controls__group controls__group--plain">

@@ -15,7 +15,7 @@ export function StepDetail({ step }: { step: StepView }) {
         <code className="break">
           {step.server}.{step.tool}
         </code>{" "}
-        · status <strong>{step.status}</strong> · attempts {step.attempts}
+        · status <strong>{step.status}</strong>{step.kind !== "host" && step.attempts > 0 ? ` · attempts ${step.attempts}` : ""}
       </p>
       <h4 className="label step__h">Call arguments</h4>
       <ArgsList args={step.args} />

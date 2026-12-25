@@ -87,7 +87,8 @@ export type DeskAction =
   | { type: "set_request"; text: string }
   | { type: "begin"; message: string }
   | { type: "progress"; sealed: string; view: RunView; at: number }
-  | { type: "fail"; error: DeskError }
+  /** `refusedStart`: a request to start a new run was refused, so the run on screen is not the one asked for */
+  | { type: "fail"; error: DeskError; refusedStart?: boolean }
   | { type: "end" }
   | { type: "reset" }
   | { type: "verify_result"; result: VerifyResult }
@@ -139,8 +140,15 @@ export function deskReducer(state: DeskState, action: DeskAction): DeskState {
       };
     }
     case "fail":
-      // The last view and sealed blob stay: an offline or rate-limited answer must not lose the run.
-      return { ...state, busy: false, busyMessage: "", error: action.error };
+      // The last view and sealed blob stay: an offline or rate-limited answer must not lose the run. A refused start is the
+      // exception: the request was never run, and an old run left under the refusal reads as its result.
+      return {
+        ...state,
+        busy: false,
+        busyMessage: "",
+        error: action.error,
+        ...(action.refusedStart ? { view: null, sealed: null, viewAt: null, verify: null, firstBadIndex: undefined, restored: false } : {}),
+      };
     case "end":
       return { ...state, busy: false, busyMessage: "" };
     case "reset":
@@ -334,7 +342,7 @@ export async function runSequence(deps: SequenceDeps, first: RunAction, sealed: 
     deps.dispatch({ type: "begin", message: busyMessageFor(action) });
     const res = await deps.post(action, currentSealed);
     if (!res.ok) {
-      deps.dispatch({ type: "fail", error: res.error });
+      deps.dispatch({ type: "fail", error: res.error, ...(action.action === "start" && res.error.code === "bad_request" ? { refusedStart: true } : {}) });
       return { ok: false, ...(last ?? {}), failed: { action, auto }, error: res.error };
     }
     const { view, sealed: next } = res.response;
@@ -366,7 +374,7 @@ export async function runStart(
 ): Promise<SequenceOutcome> {
   const problem = startRequestProblem(source, request);
   if (problem) {
-    deps.dispatch({ type: "fail", error: { code: "bad_request", message: problem } });
+    deps.dispatch({ type: "fail", error: { code: "bad_request", message: problem }, refusedStart: true });
     return { ok: false };
   }
   const out = await runSequence(deps, toStartAction(source, request), undefined, "after_start");

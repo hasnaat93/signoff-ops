@@ -121,10 +121,10 @@ function str(v: unknown): string | undefined {
 }
 
 /** One-line text for the Effects tables. */
-function effectSummary(e: { server: string; tool: string; seq: number; record: unknown }): string {
+function effectSummary(e: { server: string; tool: string; seq: number; record: unknown }, retried: boolean): string {
   const r = (typeof e.record === "object" && e.record !== null ? e.record : {}) as Record<string, unknown>;
   const id = str(r.id) ?? str(r.message_id) ?? str(r.comment_id) ?? `#${e.seq}`;
-  const dup = r.deduplicated === true ? " (deduplicated)" : "";
+  const dup = r.deduplicated === true || retried ? " (deduplicated: a retry returned this stored record, no second write)" : "";
   switch (toolId(e)) {
     case "board.create_task":
       return `Task ${id}${str(r.title) ? ` "${str(r.title)}"` : ""}${str(r.owner_team) ? ` for ${str(r.owner_team)}` : ""}${dup}`;
@@ -247,7 +247,7 @@ function buildBanners(state: RunState, ctx: ViewContext, gate: GateView | null):
     else {
       const step = state.steps.find((s) => s.id === state.crashedStepId);
       const why = step?.error ? ` Last error: ${step.error.code}: ${step.error.message}.` : "";
-      banners.push({ kind: "crashed", text: safe(`The write failed after ${step?.attempts ?? "several"} attempts and the run is paused.${why} Retry sends it again with the same key.`) });
+      banners.push({ kind: "write_failed", text: safe(`The write failed after ${step?.attempts ?? "several"} attempts in total and the run is paused.${why} Retry sends it again with the same key.`) });
     }
   }
   if (state.diverged) {
@@ -338,13 +338,15 @@ export function buildView(state: RunState, ctx: ViewContext): RunView {
   }
 
   const severity = targetSeverity(state);
+  // A step whose send was repeated after a crash got the stored record back from the service, not a second effect.
+  const retriedKeys = new Set(state.steps.filter((s) => s.deduplicated === true && s.key !== undefined).map((s) => s.key));
   const effects: EffectView[] = state.effects.map((e) => ({
     seq: e.seq,
     key: e.key,
     server: e.server,
     tool: e.tool,
     record: safeDeep(e.record),
-    summary: safe(effectSummary(e)),
+    summary: safe(effectSummary(e, retriedKeys.has(e.key))),
   }));
 
   return {

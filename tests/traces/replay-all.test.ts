@@ -146,3 +146,37 @@ describe("AC-20: the recorded reject branch", () => {
     expect(state.journal.some((e) => e.type === "branch_taken")).toBe(true);
   });
 });
+
+describe("AC-08 with AC-20: a crash after send and a retry under a recording is not a divergence", () => {
+  it("R1: the retry gets the stored record back (deduplicated), the result hash still equals the recording, and the run ends as recorded", async () => {
+    const trace = byId("R1");
+    const env = makeEnv({ driver: createReplayDriver({ traces: onDisk }), wrapUntrusted: wrapsUntrusted(trace.variant) });
+    const approve = createApprover(trace.approver);
+    let state = await env.start({ source: "recorded", request: trace.request, recordedId: trace.id, variant: trace.variant });
+    let crashed = false;
+    for (let i = 0; i < 60 && !TERMINAL_STATUSES.includes(state.status); i++) {
+      if (state.status === "awaiting_approval") {
+        const stepId = env.gateOf(state);
+        if (!crashed) {
+          state = await env.apply(state, { action: "arm_crash", point: "after_send" });
+          state = await env.approve(state, stepId);
+          expect(state.status).toBe("crashed");
+          state = await env.apply(state, { action: "retry" });
+          expect(state.steps.find((s) => s.id === stepId)).toMatchObject({ status: "recorded", deduplicated: true, attempts: 2 });
+          crashed = true;
+          continue;
+        }
+        const step = state.steps.find((s) => s.id === stepId)!;
+        const d = approve(`${step.server}.${step.tool}`);
+        state = await env.approve(state, stepId);
+        expect(d.decision).toBe("approve");
+        continue;
+      }
+      state = await env.advance(state);
+    }
+    expect(crashed).toBe(true);
+    expect(state.diverged, JSON.stringify(state.diverged)).toBeUndefined();
+    expect(state.status).toBe(trace.outcome.status);
+    expect(state.effects).toHaveLength(2);
+  });
+});

@@ -11,6 +11,7 @@ const KIND: Record<BannerView["kind"], { tone: Tone; label: string; shape: Shape
   edited: { tone: "amber", label: "Edited under a recording", shape: "triangle" },
   warning: { tone: "amber", label: "Warning", shape: "triangle" },
   crashed: { tone: "red", label: "Crashed", shape: "cross" },
+  write_failed: { tone: "red", label: "Write failed", shape: "cross" },
   denied: { tone: "red", label: "Denied", shape: "cross" },
   stopped: { tone: "info", label: "Stopped", shape: "square" },
   info: { tone: "info", label: "Note", shape: "circle" },

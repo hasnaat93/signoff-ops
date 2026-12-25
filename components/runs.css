@@ -266,3 +266,10 @@
     width: 100%;
   }
 }
+
+.run--undecided .run__mark {
+  color: var(--ink);
+  background: var(--panel);
+  border-style: dotted;
+  border-width: 2px;
+}

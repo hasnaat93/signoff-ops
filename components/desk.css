@@ -1141,3 +1141,18 @@
     font-size: 12px;
   }
 }
+
+.slip__jump {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+.btn--link {
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

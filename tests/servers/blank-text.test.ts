@@ -32,6 +32,16 @@ describe("AC-04: text a write carries must hold a visible character", () => {
     });
   }
 
+  it("invisible characters count as blank: zero-width spaces, a word joiner and a Braille blank are refused", async () => {
+    rig = await makeRig();
+    for (const text of ["\u200B\u200B", " \u2060\uFEFF ", "\u2800", "\u200Bx"]) {
+      const r = await rig.call("notify.send_message", { ...GOOD_ARGS["notify.send_message"], body: text, idempotency_key: KEY });
+      expect(r.isError === true, JSON.stringify(text)).toBe(text !== "\u200Bx");
+    }
+    expect(new RegExp(NON_BLANK_PATTERN, "u").test("\u200B")).toBe(false);
+    expect(new RegExp(NON_BLANK_PATTERN, "u").test("a")).toBe(true);
+  });
+
   it("a criterion of spaces is refused too, and text with a visible character still goes through", async () => {
     rig = await makeRig();
     const bad = await rig.call("board.create_task", { ...GOOD_ARGS["board.create_task"], acceptance_criteria: ["ok", "  "], idempotency_key: KEY });

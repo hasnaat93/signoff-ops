@@ -76,7 +76,7 @@ describe("GateSlip", () => {
 
   it("AC-04: an awaiting gate shows Approve, Approve and hold, Edit and Reject (positive control)", () => {
     const l = labels(render());
-    expect(l).toEqual(["Approve", "Approve and hold", "Edit", "Reject"]);
+    expect(l).toEqual(["Go to the decision", "Approve", "Approve and hold", "Edit", "Reject"]);
     expect(render()).toContain("APPROVAL SLIP · run r-7f3a91… · step s5");
     expect(render()).toContain("PENDING");
     expect(render()).toContain("board.create_task");
@@ -136,16 +136,17 @@ describe("GateSlip", () => {
 
   it("an approved, held slip offers Send now and shows the expiry of the unsent approval", () => {
     const m = render(approvedHeld);
-    expect(labels(m)).toEqual(["Send now"]);
+    expect(labels(m)).toEqual(["Go to the decision", "Send now"]);
     expect(m).toContain("APPROVED");
     expect(m).toContain("Approved, not sent yet.");
     expect(m).toContain("7:11");
   });
 
-  it("a recorded gate shows the reject reason read-only with the recorded-branch sentence", () => {
+  it("a recorded gate shows the reject reason as text, not as a field, with the recorded-branch sentence", () => {
     const m = render();
-    expect(m).toMatch(/<input[^>]*readOnly=""[^>]*>|<input[^>]*readonly=""[^>]*>/i);
-    expect(m).toContain('value="owner team not confirmed"');
+    expect(m).not.toMatch(/<input[^>]*slip-[^>]*reason/);
+    expect(m).toContain("Recorded reject reason");
+    expect(m).toContain("owner team not confirmed");
     expect(m).toContain("The recording was made with this reason; your decision continues the recorded branch.");
   });
 
@@ -153,6 +154,8 @@ describe("GateSlip", () => {
     const noBranch: GateView = { ...gate(), rejectReasonEditable: false, hasRecordedRejectBranch: false, recordedRejectReason: undefined };
     const m = html(<GateSlip gate={noBranch} runId="r-1" handlers={handlers} focusOnShow={false} />);
     expect(m).toContain("No recorded branch exists for this decision");
+    expect(m).not.toContain("Recorded reject reason");
+    expect(m).not.toMatch(/<input[^>]*reason/);
     const free = render(warnedGate);
     expect(free).not.toContain("The recording was made with this reason");
     expect(free).not.toMatch(/<input[^>]*read[oO]nly/);

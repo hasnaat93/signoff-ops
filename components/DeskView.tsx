@@ -49,6 +49,8 @@ export interface DeskViewProps {
 
 function statusLine(view: RunView): string {
   if (view.status === "crashed" && /^injected/i.test(view.statusReason ?? "")) return `Run ${view.runId}: Crashed (injected). ${(view.statusReason ?? "").replace(/\.+$/, "")}.`;
+  // a write that failed after its retries pauses the run; it is not the injected crash and the line does not call it one
+  if (view.status === "crashed") return `Run ${view.runId}: Write failed, run paused (${(view.statusReason ?? "").replace(/\.+$/, "")}).`;
   // a stopped run says why in the banner and in the result; the status line stays short
   if (view.status === "stopped") return `Run ${view.runId}: ${statusLabel(view.status)}.`;
   return `Run ${view.runId}: ${statusLabel(view.status)}${view.statusReason ? ` (${view.statusReason})` : ""}.`;
@@ -139,7 +141,7 @@ export function DeskView(props: DeskViewProps) {
 
           {view?.final ? (
             <Section id="desk-final-h" title="Result" className="desk__sec--final">
-              <FinalPanel final={view.final} />
+              <FinalPanel key={view.runId} final={view.final} focusOnShow={focusGate} />
             </Section>
           ) : null}
 

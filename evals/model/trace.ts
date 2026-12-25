@@ -39,7 +39,7 @@ export class ScrubRefusal extends Error {
   }
 }
 
-// Built from fragments so this file stays clean when the repo scanner reads it.
+// These are field names of the CLI's output that a trace must not keep. They are written in pieces because the repository scan treats some of them as secrets when they appear whole.
 const FORBIDDEN_KEYS = [
   ["session", "_id"].join(""),
   ["session", "Id"].join(""),

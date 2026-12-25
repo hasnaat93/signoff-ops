@@ -402,7 +402,7 @@ describe("runStart", () => {
     const out = await runStart(h.deps, "template", "   ");
     expect(out.ok).toBe(false);
     expect(h.posts).toHaveLength(0);
-    expect(h.events).toEqual([{ type: "fail", error: { code: "bad_request", message: expect.stringContaining("FF-2214") } }]);
+    expect(h.events).toEqual([{ type: "fail", error: { code: "bad_request", message: expect.stringContaining("FF-2214") }, refusedStart: true }]);
   });
 });
 

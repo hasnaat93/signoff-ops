@@ -91,7 +91,7 @@ export interface JournalRowView {
 }
 
 export interface BannerView {
-  kind: "diverged" | "edited" | "crashed" | "denied" | "stopped" | "info" | "warning";
+  kind: "diverged" | "edited" | "crashed" | "write_failed" | "denied" | "stopped" | "info" | "warning";
   text: string;
 }
 

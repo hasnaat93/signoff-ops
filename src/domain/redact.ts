@@ -3,7 +3,7 @@
  * The same pattern is in policy/policy.json (`secretDeny`) where it DENIES writes instead of redacting.
  */
 export const SECRET_PATTERN_SOURCE =
-  "([A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)[\"']?(\\s*=\\s*\\S+|\\s*:\\s*(\\S*[0-9]\\S*|\\S{16,}))|Bearer\\s+\\S+|sk-ant-\\S+)";
+  "([A-Z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)[\"']?(\\s*=\\s*\\S+|\\s*:\\s*((?=\\S*[0-9])\\S{6,}|\\S{16,}))|Bearer\\s+\\S+|sk-ant-\\S+)";
 export const SECRET_PATTERN_FLAGS = "i";
 
 export const REDACTED = "[redacted]";

@@ -75,6 +75,7 @@ export interface GateSlipProps {
 
 export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = true, initialEditing = false }: GateSlipProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(initialEditing);
   const [reason, setReason] = useState("");
   const approval = gate.approval;
@@ -105,6 +106,14 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
           </h2>
           {stampState ? <Stamp state={stampState} hash={approval?.hash} previousHash={approval?.previousHash} /> : null}
         </header>
+
+        {!editing && (controls.approve || controls.send || controls.reissue || controls.reject) ? (
+          <p className="slip__jump">
+            <button type="button" className="btn btn--link" onClick={() => actionsRef.current?.querySelector("button")?.focus()}>
+              Go to the decision
+            </button>
+          </p>
+        ) : null}
 
         <p className="slip__tool">
           <span className="label">Call</span> <code className="break">{gate.server}.{gate.tool}</code>
@@ -156,34 +165,38 @@ export function GateSlip({ gate, runId, handlers, busy = false, focusOnShow = tr
           />
         ) : null}
 
-        {controls.reject ? (
+        {controls.reject && gate.rejectReasonEditable ? (
           <div className="field slip__reason">
             <label htmlFor={`${idPrefix}-reason`} className="field__label">
-              Reject reason{gate.rejectReasonEditable ? "" : " (fixed by the recording)"}
+              Reject reason
             </label>
             <input
               id={`${idPrefix}-reason`}
               type="text"
               maxLength={300}
-              value={reasonShown}
-              readOnly={!gate.rejectReasonEditable}
+              value={reason}
               onChange={(e) => setReason(e.target.value)}
               aria-describedby={`${idPrefix}-reason-note`}
             />
-            {!gate.rejectReasonEditable ? (
-              <p id={`${idPrefix}-reason-note`} className="field__hint muted">
-                {gate.hasRecordedRejectBranch ? RECORDED_REASON_NOTE : NO_BRANCH_NOTE}
+            <p id={`${idPrefix}-reason-note`} className="field__hint muted">
+              Optional. It is journaled and ends the run as stopped.
+            </p>
+          </div>
+        ) : null}
+        {/* Under a recording the reason is not the visitor's to type: it is read out as text, not offered as a field. */}
+        {controls.reject && !gate.rejectReasonEditable ? (
+          <div className="slip__reason">
+            {gate.recordedRejectReason ? (
+              <p>
+                <span className="label">Recorded reject reason</span> {gate.recordedRejectReason}
               </p>
-            ) : (
-              <p id={`${idPrefix}-reason-note`} className="field__hint muted">
-                Optional. It is journaled and ends the run as stopped.
-              </p>
-            )}
+            ) : null}
+            <p className="field__hint muted">{gate.hasRecordedRejectBranch ? RECORDED_REASON_NOTE : NO_BRANCH_NOTE}</p>
           </div>
         ) : null}
 
         {!editing ? (
-          <div className="slip__actions">
+          <div className="slip__actions" ref={actionsRef}>
             {controls.approve ? (
               <button type="button" className="btn btn--primary btn--main" disabled={busy} onClick={() => handlers.onDecide(gate.stepId, "approve")}>
                 Approve

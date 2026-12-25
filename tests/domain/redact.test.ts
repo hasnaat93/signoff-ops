@@ -39,9 +39,17 @@ describe("redaction", () => {
   });
 
   it("AC-21: text without secrets is returned unchanged", () => {
-    for (const text of ["", "Pickup delayed at the Tilbury cross-dock", "token economy and key lime pie", "FF-2231 owner_team=dispatch", "keyboard=us", "The key: value pair, monkey: banana", "the password: hunter", "set by the host: key: none"]) {
+    for (const text of ["", "Pickup delayed at the Tilbury cross-dock", "token economy and key lime pie", "FF-2231 owner_team=dispatch", "keyboard=us", "The key: value pair, monkey: banana", "the password: hunter", "set by the host: key: none", "Retry key: 3 per minute", "the monkey: 3 bananas", "key: 12", "Token: 42"]) {
       expect(redactString(text), text).toBe(text);
     }
+  });
+
+  it("AC-21: documented limits of the colon form: a short plain-word value, or a value under six characters, is not redacted", () => {
+    for (const text of ['{"password":"correcthorse"}', "password: hunter", "client_secret : abc", "token: 12345"]) {
+      expect(redactString(text), text).toBe(text);
+    }
+    expect(redactString("PASSWORD: hunter2")).toBe(REDACTED);
+    expect(redactString("token: abcdefghijklmnop")).toBe(REDACTED);
   });
 
   it("AC-21: several secrets in one string are all redacted", () => {

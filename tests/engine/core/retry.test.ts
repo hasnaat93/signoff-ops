@@ -47,7 +47,8 @@ describe("AC-10: retries are bounded, use the same key, and never retry what mus
     expect(s.journal.at(-1)?.data).toMatchObject({ attempts: 3, exhausted: true });
     // it is not an injected crash and the banner says so
     const view = buildView(s, { nowMs: env.clock.now(), policy: env.policy });
-    expect(view.banners.find((b) => b.kind === "crashed")?.text).toMatch(/failed after 3 attempts/);
+    expect(view.banners.find((b) => b.kind === "write_failed")?.text).toMatch(/failed after 3 attempts/);
+    expect(view.banners.some((b) => b.kind === "crashed")).toBe(false);
     expect(view.can.retry).toBe(true);
     // the model has not been told anything yet: the step is not answered
     expect(s.messages.at(-1)?.role).toBe("assistant");
@@ -66,6 +67,23 @@ describe("AC-10: retries are bounded, use the same key, and never retry what mus
     expect(s.journal.find((e) => e.type === "reconcile")?.data).toMatchObject({ found: false });
     expect(s.status).toBe("stopped");
     expectWritesApproved(env.calls, s);
+  });
+
+  it("AC-10: after a second exhausted send the step row, the banner and the status line all count the same six tries", async () => {
+    const { env, begin } = setup("notify.send_message", { tool: "notify.send_message", failFirst: 6 });
+    let s = await begin();
+    s = await env.approve(s, env.gateOf(s));
+    s = await env.apply(s, { action: "retry" });
+    expect(env.writeCalls()).toHaveLength(6);
+    expect(s.status).toBe("crashed");
+    expect(s.steps[1]).toMatchObject({ status: "failed", attempts: 6 });
+    expect(s.statusReason).toMatch(/failed after 6 attempts in total/);
+    const view = buildView(s, { nowMs: env.clock.now(), policy: env.policy });
+    expect(view.banners.find((b) => b.kind === "write_failed")?.text).toMatch(/failed after 6 attempts in total/);
+    // the journal entry of each send counts its own three
+    expect(s.journal.filter((e) => e.type === "step_failed").map((e) => (e.data as { attempts: number }).attempts)).toEqual([3, 3]);
+    s = await env.apply(s, { action: "retry" });
+    expect(s.steps[1]).toMatchObject({ status: "recorded", attempts: 7 });
   });
 
   it("AC-10: a failure that is not retryable is not retried: one attempt, no sleep, the step fails, the run goes on", async () => {

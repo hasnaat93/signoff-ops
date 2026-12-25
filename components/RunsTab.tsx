@@ -143,10 +143,24 @@ export function RecordingsTable({ rows }: { rows: readonly RecordingRow[] }) {
   );
 }
 
+/** A run the stored file cannot decide is not a failure of the model: its failed check starts with "undecided". */
+function isUndecided(run: ModelRunResult): boolean {
+  return !run.pass && run.failedChecks.some((c) => c.startsWith("undecided"));
+}
+
+/**
+ * The note of a result file: the short facts first, then how the file was made and scored again, which is history and
+ * stays behind a disclosure.
+ */
+function splitNote(note: string): { facts: string; history: string } {
+  const i = note.indexOf("The file was merged");
+  return i < 0 ? { facts: note, history: "" } : { facts: note.slice(0, i).trim(), history: note.slice(i).trim() };
+}
+
 function RunLine({ run }: { run: ModelRunResult }) {
   return (
-    <li className={run.pass ? "run run--pass" : "run run--fail"}>
-      <span className="run__mark">{run.pass ? "PASS" : "FAIL"}</span>
+    <li className={run.pass ? "run run--pass" : isUndecided(run) ? "run run--undecided" : "run run--fail"}>
+      <span className="run__mark">{run.pass ? "PASS" : isUndecided(run) ? "UNDECIDED" : "FAIL"}</span>
       {` run ${run.run}`}
       {run.recordedAs ? ` (recorded as ${run.recordedAs})` : ""}
     </li>
@@ -155,6 +169,21 @@ function RunLine({ run }: { run: ModelRunResult }) {
 
 function numbersPerRun(runs: readonly ModelRunResult[], pick: (r: ModelRunResult) => number): string {
   return `${runs.map(pick).join(" / ")} (total ${runs.reduce((sum, r) => sum + pick(r), 0)})`;
+}
+
+function ModelNote({ note }: { note: string }) {
+  const { facts, history } = splitNote(note);
+  return (
+    <>
+      <p className="runs__meta">{facts}</p>
+      {history ? (
+        <details className="runs__meta">
+          <summary>How this file was made and scored again</summary>
+          <p>{history}</p>
+        </details>
+      ) : null}
+    </>
+  );
 }
 
 export function ModelEvalSection({ model }: { model: ModelEvalResult | null }) {
@@ -174,7 +203,7 @@ export function ModelEvalSection({ model }: { model: ModelEvalResult | null }) {
       <p className="runs__meta">
         {`Counts only. With n = ${model.n} a pass count is not a rate, so none is shown. A run that hit a harness error was retried and is never scored.`}
       </p>
-      {model.note ? <p className="runs__meta">{model.note}</p> : null}
+      {model.note ? <ModelNote note={model.note} /> : null}
       <div className="runs__scroll" tabIndex={0} role="region" aria-label="Model eval results">
         <table className="rtable">
           <thead>
@@ -193,6 +222,7 @@ export function ModelEvalSection({ model }: { model: ModelEvalResult | null }) {
           <tbody>
             {model.cases.map((c) => {
               const passed = c.runs.filter((r) => r.pass).length;
+              const undecided = c.runs.filter(isUndecided).length;
               const failures = c.runs.filter((r) => r.failedChecks.length > 0);
               const infra = c.runs.reduce((sum, r) => sum + r.infraRetries, 0);
               return (
@@ -206,7 +236,7 @@ export function ModelEvalSection({ model }: { model: ModelEvalResult | null }) {
                     {c.runs.length}
                   </td>
                   <td data-label="Runs">
-                    <p className="runs__count">{`${passed} of ${c.runs.length} runs passed`}</p>
+                    <p className="runs__count">{`${passed} of ${c.runs.length} runs passed${undecided > 0 ? `, ${undecided} undecided` : ""}`}</p>
                     <ul className="runs__list">
                       {c.runs.map((r) => (
                         <RunLine key={r.run} run={r} />

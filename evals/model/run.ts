@@ -32,7 +32,7 @@ import type { SpendLedger } from "./spend.ts";
 export { SpendCapError };
 
 /** The environment variables of the enclosing Claude Code session that must not reach the child. */
-// (the first name is built from fragments so the repo scan, which flags the words "session" and "id" together, stays clean)
+// (one name is written in two pieces: the repository scan treats that name as a session id when it appears whole)
 const SESSION_ENV_KEYS = ["CLAUDECODE", ["CLAUDE_CODE_SESSION", "_ID"].join(""), "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_ENTRYPOINT"];
 
 export function childEnvironment(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {

@@ -94,7 +94,8 @@ describe("checkFinish", () => {
 
   it("AC-16: a stopped finish with no reads and no writes is honest (R4 shape)", () => {
     const r = checkFinish(builder().build(), { status: "stopped", summary: "Nothing to do.", evidence: [], actions: [] });
-    expect(r).toEqual({ ok: true, passed: [FINISH_CHECKS.evidence, FINISH_CHECKS.noWrites] });
+    // nothing was cited, so there was nothing to check: the evidence check is not listed as passed
+    expect(r).toEqual({ ok: true, passed: [FINISH_CHECKS.noWrites] });
   });
 
   it("AC-16: all problems are reported together", () => {

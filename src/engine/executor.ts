@@ -487,8 +487,8 @@ export async function sendWrite(rt: Rt, rec: StepRecord, mode: "first" | "resend
   rt.state.status = "running";
   delete rt.state.statusReason;
   rec.key = key;
-  // Tries of earlier sends that failed: the step row counts every try, the journal entry of each send counts its own.
-  const earlierTries = mode === "resend" && rec.status === "failed" ? rec.attempts : 0;
+  // Tries of earlier sends that failed or crashed: the step row, the banner and the status line count every try, the journal entry of each send counts its own.
+  const earlierTries = mode === "resend" && (rec.status === "failed" || rec.status === "crashed") ? rec.attempts : 0;
   if (mode === "first") {
     setLatestApproval(rt, rec.id, markUsed(approval, nowMs));
     rec.status = "sent";
@@ -516,7 +516,7 @@ export async function sendWrite(rt: Rt, rec: StepRecord, mode: "first" | "resend
     if (out.exhausted) {
       rt.state.status = "crashed";
       rt.state.crashedStepId = rec.id;
-      rt.state.statusReason = `The write to ${toolIdOf(rec)} failed after ${out.attempts} attempts (${out.error.code}). Retry sends it again with the same key.`;
+      rt.state.statusReason = `The write to ${toolIdOf(rec)} failed after ${earlierTries + out.attempts} attempts in total (${out.error.code}). Retry sends it again with the same key.`;
       return "paused";
     }
     delete rt.state.crashedStepId;
@@ -532,7 +532,9 @@ export async function sendWrite(rt: Rt, rec: StepRecord, mode: "first" | "resend
   if (mode === "resend") addJournal(rt, "reconcile", rec.id, { key, found: dedup });
   rec.status = "recorded";
   rec.attempts = earlierTries + out.attempts;
-  rec.resultHash = hashOf(r.structured ?? r.text);
+  // A stored record returned for a repeated send differs from the first answer only in the flag `deduplicated`. The hash that a
+  // recording is compared with covers the record, so the flag is read as it was on the first send; the journal and the step still say `deduplicated`.
+  rec.resultHash = hashOf(dedup ? { ...structured, deduplicated: false } : (r.structured ?? r.text));
   rec.resultText = resultModelText(r);
   delete rec.error;
   if (dedup) rec.deduplicated = true;
@@ -548,7 +550,11 @@ export function handleCrash(rt: Rt, crash: InjectedCrash): void {
   const id = rt.activeStepId;
   const rec = id === undefined ? undefined : findStep(rt.state, id);
   syncHost(rt);
-  if (rec) rec.status = "crashed";
+  if (rec) {
+    rec.status = "crashed";
+    // The service was called once before the crash after send; a crash before send called nothing.
+    if (crash.point === "after_send") rec.attempts = Math.max(rec.attempts, 1);
+  }
   rt.state.status = "crashed";
   if (id !== undefined) rt.state.crashedStepId = id;
   rt.state.statusReason =

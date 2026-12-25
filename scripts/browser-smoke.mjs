@@ -564,8 +564,11 @@ async function sectionRecorded(browser, vp) {
   await pressRun(page);
   await stopAtGate(page, "board.create_task");
   check((await gateTool(page)) === "board.create_task", "R1 stops at the gate for board.create_task");
-  const reasonBox = page.locator('.slip input[type="text"]');
-  check((await reasonBox.inputValue()) === RECORDED_REJECT_REASON && (await reasonBox.evaluate((e) => e.readOnly)), "the task gate shows the recorded reject reason, read only");
+  check(
+    (await page.locator('.slip input[type="text"]').count()) === 0 && (await page.locator(".slip__reason").innerText()).includes(RECORDED_REJECT_REASON),
+    "the task gate shows the recorded reject reason as text, not as a field",
+  );
+  check((await page.getByRole("button", { name: "Go to the decision" }).count()) === 1, "the slip has a jump to the decision buttons");
   check(/continues the recorded branch/.test(await page.locator(".slip__reason").innerText()), "the task gate says a reject continues the recorded branch");
   check((await hScroll(page)) <= 0, "no horizontal scroll at the recorded gate");
   await shot(page, "recorded-gate");
@@ -618,7 +621,7 @@ async function sectionRecorded(browser, vp) {
   await stopAtGate(page, "board.create_task");
   await btn(page, "Approve").click();
   await waitNextGate(page, "notify.send_message");
-  check((await page.locator('.slip input[type="text"]').inputValue()) === "", "the notice gate has no recorded reason");
+  check((await page.locator('.slip input[type="text"]').count()) === 0 && !/Recorded reject reason/.test(await page.locator(".slip__reason").innerText()), "the notice gate has no recorded reason and no field");
   await btn(page, "Reject").click();
   await waitStatus(page, /Stopped/);
   check(/no recorded branch for this decision/.test(await page.locator(".desk").innerText()), "a reject without a recorded branch says 'no recorded branch for this decision'");

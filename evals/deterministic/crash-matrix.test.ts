@@ -50,7 +50,7 @@ describe("suite: crash-matrix", () => {
               s = await env.apply(s, { action: "set_flaky", tool, failFirst: s.flaky?.seen ? s.flaky.seen + 3 : 3 });
               s = await env.apply(s, { action: "retry" });
               expect(s.status).toBe("crashed");
-              expect(s.steps.find((x) => x.id === id)).toMatchObject({ status: "failed", attempts: 3 });
+              expect(s.steps.find((x) => x.id === id)).toMatchObject({ status: "failed", attempts: point === "after_send" ? 4 : 3 });
               expect(s.journal.filter((e) => e.type === "effect_recorded")).toHaveLength(0);
             }
             s = await env.apply(s, { action: "retry" });

@@ -269,8 +269,8 @@ describe("buildView: banners", () => {
     b.draft.status = "crashed";
     b.draft.crashedStepId = "s5";
     const v = view(b);
-    expect(v.banners[0].kind).toBe("crashed");
-    expect(v.banners[0].text).toMatch(/failed after 3 attempts/);
+    expect(v.banners[0].kind).toBe("write_failed");
+    expect(v.banners[0].text).toMatch(/failed after 3 attempts in total/);
     expect(v.banners[0].text).toContain("UNAVAILABLE");
     expect(v.banners[0].text).not.toMatch(/injected/);
     expect(v.crash.pending).toBeUndefined();
@@ -384,7 +384,7 @@ describe("buildView: effects", () => {
   it("AC-08: a deduplicated record says so", () => {
     const b = happyRun();
     (b.draft.effects[0].record as Record<string, unknown>).deduplicated = true;
-    expect(view(b).effects[0].summary).toMatch(/\(deduplicated\)$/);
+    expect(view(b).effects[0].summary).toMatch(/\(deduplicated: a retry returned this stored record, no second write\)$/);
   });
 
   it("an empty ledger gives empty effects and counts", () => {
