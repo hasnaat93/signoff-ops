@@ -1,4 +1,4 @@
-// Browser smoke test (plan section 6, AC-22, AC-23, AC-24 network part).
+// Browser smoke test (AC-22, AC-23, AC-24).
 //
 // Usage: node scripts/browser-smoke.mjs <base-url>      (or SMOKE_URL=<base-url>)
 //
@@ -499,6 +499,11 @@ async function sectionApi(browser) {
   }
   const cat = await api.get(base + "/api/catalog");
   check(cat.status() === 200 && /no-store/.test(cat.headers()["cache-control"] ?? ""), `GET /api/catalog is 200 and no-store (${cat.status()}, ${cat.headers()["cache-control"]})`);
+  const home = await api.get(base + "/");
+  const hh = home.headers();
+  check(hh["x-content-type-options"] === "nosniff" && hh["x-frame-options"] === "DENY" && hh["referrer-policy"] === "no-referrer", "the page sends nosniff, X-Frame-Options DENY and Referrer-Policy");
+  check(/frame-ancestors 'none'/.test(hh["content-security-policy"] ?? "") && /default-src 'self'/.test(hh["content-security-policy"] ?? ""), "the page sends a Content-Security-Policy with default-src 'self' and frame-ancestors 'none'");
+  check(cat.headers()["x-content-type-options"] === "nosniff", "the API sends nosniff too");
   const body = await cat.json();
   check(Array.isArray(body.servers) && Array.isArray(body.tools) && typeof body.policy === "object", "the catalog has servers, tools and policy");
   check(body.tools.every((t) => typeof t.id === "string" && !/mcp/i.test(t.id)), "no tool id mentions mcp");
@@ -542,6 +547,11 @@ async function sectionRecorded(browser, vp) {
   const problems = [];
   watchProblems(page, problems);
   await page.goto(base + "/", { waitUntil: "networkidle" });
+
+  // -- the first screen says what the tool is for
+  check(/signs off every write/.test(await page.locator("h1").first().innerText()) && (await page.locator("h1").count()) === 1, "the page has one h1 that says a person signs off every write");
+  check(/Fernhill Freight/.test(await page.locator(".intro__text").innerText()), "a plain sentence under it says who uses it and what happens at a write");
+  check(/Triage with two approvals/.test(await page.locator('label[data-source="R1"]').innerText()), "the recordings are named by what they show");
 
   // -- the default
   check((await page.locator('input[name="desk-source"]:checked').getAttribute("value")) === "R1", "Recorded R1 is the selected source on first load");

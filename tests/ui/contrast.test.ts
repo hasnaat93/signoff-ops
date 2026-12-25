@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// AC-22 / plan 5.3: parse the token file and recompute every contrast ratio of the plan's table.
+// AC-22: parse the token file and recompute every contrast ratio.
 
 const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
 
@@ -42,7 +42,7 @@ describe("design tokens", () => {
     }
   });
 
-  it("AC-22: the plan's values are kept", () => {
+  it("AC-22: the token values are kept", () => {
     expect(t.paper.toLowerCase()).toBe("#f2f4f6");
     expect(t.seal.toLowerCase()).toBe("#0b5c73");
     expect(t["control-edge"].toLowerCase()).toBe("#6b7685");
@@ -55,7 +55,7 @@ describe("design tokens", () => {
   });
 });
 
-describe("contrast ratios (plan 5.3 table)", () => {
+describe("contrast ratios", () => {
   const AA = 4.5;
   const cases: Array<[string, string, string, number]> = [
     ["ink on paper", "ink", "paper", AA],
@@ -89,7 +89,7 @@ describe("contrast ratios (plan 5.3 table)", () => {
     });
   }
 
-  it("AC-22: the published figures of the plan hold (rounded to one decimal)", () => {
+  it("AC-22: the published figures hold (rounded to one decimal)", () => {
     const r1 = (fg: string, bg: string) => Math.round(ratio(t[fg], t[bg]) * 10) / 10;
     expect(r1("ink", "paper")).toBeGreaterThanOrEqual(16);
     expect(r1("ink-2", "paper")).toBeGreaterThanOrEqual(6.8);

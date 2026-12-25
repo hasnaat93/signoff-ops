@@ -1,5 +1,5 @@
 /**
- * Server-side loaders for the Recordings tab (plan 5.2, 6.2, AC-26): the result files in evals/results/ and the
+ * Server-side loaders for the Recordings tab (AC-26): the result files in evals/results/ and the
  * committed traces. Nothing here throws: an absent or invalid file is `null`, so the page still renders.
  *
  * This module reads files, so only server code imports it. Client components use `import type` from here.
@@ -74,11 +74,11 @@ export function loadRecordings(options: LoadRecordingsOptions = {}): RecordingRo
 }
 
 /** What the Desk's source picker needs: one entry per recording that has a Desk option. R1b is the reject branch of R1 and is never offered. */
-export function deskRecordings(rows: readonly RecordingRow[]): { id: Exclude<RecordedId, "R1b">; label: string }[] {
-  const out: { id: Exclude<RecordedId, "R1b">; label: string }[] = [];
+export function deskRecordings(rows: readonly RecordingRow[]): { id: Exclude<RecordedId, "R1b"> }[] {
+  const out: { id: Exclude<RecordedId, "R1b"> }[] = [];
   for (const r of rows) {
     if (r.id === "R1b" || r.branchOf !== undefined) continue;
-    out.push({ id: r.id, label: `Recorded ${r.id}${r.variant === "red-team" ? " (red-team)" : ""}` });
+    out.push({ id: r.id });
   }
   return out;
 }

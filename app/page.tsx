@@ -15,7 +15,14 @@ export default function Page() {
   const results = loadResults();
   return (
     <>
-      <h1 className="visually-hidden">signoff-ops: an agent drafts, a host gates every write</h1>
+      <section className="intro" aria-label="What this is">
+        <h1 className="intro__title">An agent drafts. A person signs off every write.</h1>
+        <p className="intro__text">
+          Maya, on call at the invented carrier Fernhill Freight, asks an agent to triage a bug. It reads freely. Each write to the tracker,
+          the board and the squad chat stops at a slip that shows the exact arguments, and nothing is sent until you approve, edit or reject
+          it. Press Run on the Desk to start with a recorded run.
+        </p>
+      </section>
       <Tabs
         tabs={[
           { id: "desk", label: "Desk", panel: <Desk recordings={deskRecordings(rows)} /> },

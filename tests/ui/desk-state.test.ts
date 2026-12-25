@@ -28,10 +28,10 @@ import type { DeskAction, DeskState, RecordingInfo, SequenceDeps, StorageLike } 
 import { awaitingGate, approvedHeld, done } from "./fixtures.ts";
 
 const ALL: RecordingInfo[] = [
-  { id: "R1", label: "R1" },
-  { id: "R2", label: "R2" },
-  { id: "R3", label: "R3" },
-  { id: "R4", label: "R4" },
+  { id: "R1" },
+  { id: "R2" },
+  { id: "R3" },
+  { id: "R4" },
 ];
 
 const withStatus = (view: RunView, status: RunView["status"], over: Partial<RunView> = {}): RunView => ({ ...view, status, ...over });
@@ -69,13 +69,13 @@ const okRes = (view: RunView, sealed: string): RunResult => ({ ok: true, respons
 describe("sources", () => {
   it("defaults to Recorded R1 when R1 is available, else the fixed workflow", () => {
     expect(defaultSource(ALL)).toBe("R1");
-    expect(defaultSource([{ id: "R2", label: "R2" }])).toBe("template");
+    expect(defaultSource([{ id: "R2" }])).toBe("template");
     expect(defaultSource([])).toBe("template");
     expect(initialState([]).request).toBe("latest P2");
   });
 
   it("offers only the recordings the build has, and always the two live sources", () => {
-    expect(availableSources([{ id: "R1", label: "" }, { id: "R3", label: "" }])).toEqual(["R1", "R3", "template", "stub"]);
+    expect(availableSources([{ id: "R1" }, { id: "R3" }])).toEqual(["R1", "R3", "template", "stub"]);
     expect(availableSources([])).toEqual(["template", "stub"]);
   });
 });

@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "signoff-ops",
+  title: "signoff-ops: an agent drafts, a person signs off every write",
   description:
     "An agent that drafts and a host that gates the writes: approvals bound to arguments, idempotent retries, a hash-chained journal. Synthetic data.",
   openGraph: {
-    title: "signoff-ops",
+    title: "signoff-ops: an agent drafts, a person signs off every write",
     description: "Gated, idempotent, auditable agent writes over MCP. Synthetic data, portfolio project by Hasnat Ahmed.",
     type: "website",
     siteName: "signoff-ops",

@@ -327,7 +327,7 @@ describe("DeskView states", () => {
     expect(m).toContain("No writes were made.");
   });
 
-  it("errors: seal invalid and old version use the plan's sentence and offer a new run", () => {
+  it("errors: seal invalid and old version use the stated sentence and offer a new run", () => {
     for (const code of ["bad_seal", "old_version"] as const) {
       const m = desk(null, { error: { code } });
       expect(m).toContain("This saved run was modified or came from another deployment. Start a new run.");
@@ -353,11 +353,11 @@ describe("DeskView states", () => {
 });
 
 describe("SourcePicker", () => {
-  it("offers the six sources in the plan's order with R1 checked", () => {
+  it("offers the six sources in the documented order with R1 checked", () => {
     const m = html(<SourcePicker value="R1" onChange={noop} />);
     const order = [...m.matchAll(/value="(\w+)"/g)].map((x) => x[1]);
     expect(order).toEqual(["R1", "R2", "R3", "R4", "template", "stub"]);
-    expect(m).toContain("Recorded R3 (red-team)");
+    expect(m).toContain("Same ticket, defences removed (R3, red-team)");
     expect(m).toContain("Fixed workflow (no model)");
     expect(m).toContain("Policy test: worst-case obedient actor (not a model)");
     expect(m).toContain("Recorded model decisions, live tools, live gate.");
@@ -378,7 +378,7 @@ describe("SourcePicker", () => {
 });
 
 describe("CrashControls", () => {
-  it("has every control of plan 5.1 and the explanatory line", () => {
+  it("has every control and the explanatory line", () => {
     const m = html(<CrashControls view={awaitingGate} handlers={handlers} />);
     for (const l of ["Simulate crash (injected)", "Retry", "Tamper after approval", "Reset"]) expect(labels(m)).toContain(l);
     expect(m).toContain("Before send");
@@ -519,7 +519,7 @@ describe("Tabs, About, layout", () => {
     expect(m).toContain("signoff-ops");
     expect(m).toContain("Portfolio project by Hasnat Ahmed · synthetic data ·");
     expect(m).toContain('href="https://github.com/hasnaat93/signoff-ops"');
-    expect(metadata.title).toBe("signoff-ops");
+    expect(metadata.title).toBe("signoff-ops: an agent drafts, a person signs off every write");
     expect(metadata.description).toBeTruthy();
     expect((metadata.openGraph as { title?: string }).title).toBeTruthy();
     expect((metadata.openGraph as { description?: string }).description).toBeTruthy();
@@ -556,7 +556,7 @@ describe("stylesheets (AC-22)", () => {
     expect(g).toMatch(/\.btn \{[^}]*min-height: 44px;[^}]*border-radius: 4px;/);
   });
 
-  it("desktop grid and phone order follow the plan", () => {
+  it("desktop grid and phone order follow the layout", () => {
     const c = css("components/desk.css");
     expect(c).toMatch(/@media \(min-width: 1100px\) \{\s*\.desk__grid \{\s*grid-template-columns: minmax\(260px, 320px\) minmax\(0, 1fr\) minmax\(320px, 400px\);/);
     expect(c).toMatch(/@media \(min-width: 720px\) and \(max-width: 1099px\)/);

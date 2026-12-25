@@ -1,4 +1,4 @@
-/* signoff-ops design tokens (plan 5.3). tests/ui/contrast.test.ts parses this file and recomputes the ratios. */
+/* signoff-ops design tokens. tests/ui/contrast.test.ts parses this file and recomputes the ratios. */
 :root {
   --paper: #f2f4f6;
   --panel: #ffffff;
@@ -35,7 +35,7 @@ body {
   margin: 0;
 }
 
-/* ---- base styles (plan 5.3). Colours come only from the tokens above. ---- */
+/* ---- base styles. Colours come only from the tokens above. ---- */
 
 [hidden] {
   display: none !important;
@@ -302,4 +302,20 @@ input[type="checkbox"] {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---- first line of the page: what this is and for whom ---- */
+.intro {
+  max-width: 78ch;
+  margin: 0 0 12px;
+}
+
+.intro__title {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.intro__text {
+  margin: 6px 0 0;
+  color: var(--ink-2);
 }

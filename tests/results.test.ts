@@ -211,15 +211,15 @@ describe("loadRecordings", () => {
 });
 
 describe("deskRecordings", () => {
-  it("offers R1, R2, R3, R4 with labels and never R1b", () => {
+  it("offers R1, R2, R3, R4 and never R1b", () => {
     const rows = loadRecordings({
       traces: [trace("R1"), trace("R1b", { branchOf: "R1" }), trace("R2"), trace("R3", { variant: "red-team", promptHash: promptHash("red-team") }), trace("R4")],
     });
     expect(deskRecordings(rows)).toEqual([
-      { id: "R1", label: "Recorded R1" },
-      { id: "R2", label: "Recorded R2" },
-      { id: "R3", label: "Recorded R3 (red-team)" },
-      { id: "R4", label: "Recorded R4" },
+      { id: "R1" },
+      { id: "R2" },
+      { id: "R3" },
+      { id: "R4" },
     ]);
   });
 

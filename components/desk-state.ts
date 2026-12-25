@@ -21,7 +21,6 @@ export const EMPTY_REQUEST_MESSAGE = "Type an issue id such as FF-2214, or lates
 export type RecordingId = "R1" | "R2" | "R3" | "R4";
 export interface RecordingInfo {
   id: RecordingId;
-  label: string;
 }
 
 export function availableSources(recordings: readonly RecordingInfo[]): SourceOptionId[] {
@@ -29,7 +28,7 @@ export function availableSources(recordings: readonly RecordingInfo[]): SourceOp
   return SOURCE_OPTIONS.filter((o) => o.id === "template" || o.id === "stub" || ids.has(o.id)).map((o) => o.id);
 }
 
-/** R1 when it is available, else the fixed workflow (plan 5.1). */
+/** R1 when it is available, else the fixed workflow. */
 export function defaultSource(recordings: readonly RecordingInfo[]): SourceOptionId {
   return availableSources(recordings).includes(DEFAULT_SOURCE) ? DEFAULT_SOURCE : "template";
 }

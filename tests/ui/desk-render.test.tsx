@@ -6,10 +6,10 @@ import type { DeskHandlers } from "../../components/types.ts";
 import { awaitingGate, crashed } from "./fixtures.ts";
 
 const ALL = [
-  { id: "R1", label: "Recorded R1" },
-  { id: "R2", label: "Recorded R2" },
-  { id: "R3", label: "Recorded R3 (red-team)" },
-  { id: "R4", label: "Recorded R4" },
+  { id: "R1" },
+  { id: "R2" },
+  { id: "R3" },
+  { id: "R4" },
 ] as const;
 
 const textarea = (m: string) => /<textarea[^>]*id="desk-request"[^>]*>/.exec(m)?.[0] ?? "";
@@ -28,10 +28,10 @@ describe("Desk container, first screen (static render, no round trip)", () => {
       expect(fetchSpy).not.toHaveBeenCalled();
       expect(m).toMatch(/<button[^>]*>Run<\/button>/);
       expect(m).toContain("No run yet. Press Run.");
-      expect(m).toContain("Recorded R1");
-      expect(m).toContain("Recorded R2");
-      expect(m).toContain("Recorded R3 (red-team)");
-      expect(m).toContain("Recorded R4");
+      expect(m).toContain("Triage with two approvals (R1)");
+      expect(m).toContain("Injected instruction in a ticket (R2)");
+      expect(m).toContain("Same ticket, defences removed (R3, red-team)");
+      expect(m).toContain("Unowned component, write nothing (R4)");
       expect(m).toContain("Fixed workflow (no model)");
       expect(m).toContain("Policy test: worst-case obedient actor (not a model)");
       expect(m).toContain("Model involved: only the recorded decisions in R1 to R4");

@@ -133,7 +133,7 @@ function escapeHtml(s: string): string {
 }
 
 describe("Recordings table", () => {
-  it("shows the lead sentence word for word and says recordings are not evals", () => {
+  it("shows the opening sentence word for word and says recordings are not evals", () => {
     const html = render();
     expect(html).toContain(escapeHtml(RECORDINGS_LEAD));
     expect(RECORDINGS_LEAD).toBe(
