@@ -487,6 +487,8 @@ export async function sendWrite(rt: Rt, rec: StepRecord, mode: "first" | "resend
   rt.state.status = "running";
   delete rt.state.statusReason;
   rec.key = key;
+  // Tries of earlier sends that failed: the step row counts every try, the journal entry of each send counts its own.
+  const earlierTries = mode === "resend" && rec.status === "failed" ? rec.attempts : 0;
   if (mode === "first") {
     setLatestApproval(rt, rec.id, markUsed(approval, nowMs));
     rec.status = "sent";
@@ -508,7 +510,7 @@ export async function sendWrite(rt: Rt, rec: StepRecord, mode: "first" | "resend
   });
 
   if (!out.ok) {
-    recordFailure(rec, out.error, out.attempts);
+    recordFailure(rec, out.error, earlierTries + out.attempts);
     addJournal(rt, "step_failed", rec.id, { tool: toolIdOf(rec), error: { code: out.error.code, retryable: out.error.retryable }, attempts: out.attempts, exhausted: out.exhausted });
     setPlanStatus(rt, toolIdOf(rec), "failed");
     if (out.exhausted) {
@@ -529,7 +531,7 @@ export async function sendWrite(rt: Rt, rec: StepRecord, mode: "first" | "resend
   const dedup = structured.deduplicated === true;
   if (mode === "resend") addJournal(rt, "reconcile", rec.id, { key, found: dedup });
   rec.status = "recorded";
-  rec.attempts = out.attempts;
+  rec.attempts = earlierTries + out.attempts;
   rec.resultHash = hashOf(r.structured ?? r.text);
   rec.resultText = resultModelText(r);
   delete rec.error;

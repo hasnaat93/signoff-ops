@@ -46,6 +46,9 @@ describe("AC-04/AC-05: edit re-validates, re-checks policy, and changes the hash
       ["secret", { ...good, description: "STAGING_API_TOKEN=demo-NOT-A-SECRET-7f3a" }, "edit_denied"],
       ["team not in the list", { ...good, owner_team: "executives" }, "edit_invalid"],
       ["bad link", { ...good, links: ["FF-1"] }, "edit_denied"],
+      ["an argument the tool does not have", { ...good, foo: "bar" }, "edit_invalid"],
+      ["blank title", { ...good, title: "   " }, "edit_invalid"],
+      ["blank criterion", { ...good, acceptance_criteria: ["a", " \t"] }, "edit_invalid"],
     ];
     for (const [name, args, code] of attempts) {
       await expect(env.apply(s, { action: "decide", stepId: id, decision: "edit", args }), name).rejects.toMatchObject({ code });

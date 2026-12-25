@@ -2,6 +2,7 @@
 import Ajv from "ajv";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { IDEMPOTENCY_ARG } from "../domain/keys.ts";
+import { NON_BLANK_PATTERN } from "../domain/text.ts";
 import type { CatalogTool } from "./types.ts";
 
 export type ValidationResult = { ok: true } | { ok: false; errors: string[] };
@@ -69,6 +70,9 @@ function describeError(e: ErrorObject): string {
       break;
     case "type":
       msg = `${at}: must be ${String(p.type)}`;
+      break;
+    case "pattern":
+      msg = p.pattern === NON_BLANK_PATTERN ? `${at}: must not be blank` : `${at}: ${e.message ?? "is invalid"}`;
       break;
     default:
       msg = `${at}: ${e.message ?? "is invalid"}`;

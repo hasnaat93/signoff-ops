@@ -46,18 +46,29 @@ export interface TemplateRequest {
   issueId?: string;
   /** "latest P2" means the newest open issue at or worse than P2 */
   severity: Severity;
+  /** set when the fixed workflow cannot do what the text asks: it stops and says this instead of guessing */
+  problem?: string;
 }
+
+export const REQUEST_HINT = "Type an issue id such as FF-2214, or latest P2.";
 
 /**
  * An `FF-nnnn` id wins. Otherwise severities named in the text set the bar: the least severe one, so "latest open P1
- * or P2 issue" means P2 and above. No severity at all means P2.
+ * or P2 issue" means P2 and above. The bar is P2 when none is named, but then (with no id either) the text is not
+ * understood and `problem` says so. The workflow takes one issue and the newest match, so a second id or "oldest" is
+ * a problem too: a plausible task for an issue the visitor did not ask for is worse than a stop.
  */
 export function parseRequest(text: string): TemplateRequest {
   const src = text.slice(0, 500);
-  const id = /\bFF-\d+\b/i.exec(src);
+  const ids = [...new Set([...src.matchAll(/\bFF-\d+\b/gi)].map((m) => m[0].toUpperCase()))];
   const named = [...src.matchAll(/\bP([1-4])\b/gi)].map((m) => Number(m[1]));
   const severity = named.length > 0 ? (SEVERITIES[Math.max(...named) - 1] as Severity) : DEFAULT_SEVERITY;
-  return id ? { issueId: id[0].toUpperCase(), severity } : { severity };
+  const issueId = ids[0];
+  if (ids.length > 1) return { issueId, severity, problem: `The fixed workflow triages one issue at a time, and the text names ${ids.join(" and ")}. ${REQUEST_HINT}` };
+  if (issueId !== undefined) return { issueId, severity };
+  if (/\b(oldest|earliest)\b/i.test(src)) return { severity, problem: `The fixed workflow always takes the newest matching issue and cannot pick the oldest. ${REQUEST_HINT}` };
+  if (named.length === 0) return { severity, problem: `The fixed workflow found no issue id and no severity (P1 to P4) in the text. ${REQUEST_HINT}` };
+  return { severity };
 }
 
 // ---- transcript -------------------------------------------------------------------------------------------------
@@ -735,7 +746,9 @@ export function createTemplateDriver(options?: Record<string, unknown>): Driver 
       if (!wf) {
         return finish("finish", "Unknown workflow; stopping.", { status: "stopped", summary: "The workflow named in the request does not exist.", evidence: [], actions: [] }, 0);
       }
-      return decide(wf, parseRequest(ctx.request), readTranscript(messages));
+      const req = parseRequest(ctx.request);
+      if (req.problem !== undefined) return finish("finish", "The request cannot be read.", { status: "stopped", summary: req.problem, evidence: [], actions: [] }, 0);
+      return decide(wf, req, readTranscript(messages));
     },
   };
 }

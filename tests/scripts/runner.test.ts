@@ -12,7 +12,7 @@ import { promptHash } from "../../src/drivers/prompts.ts";
 import { createReplayDriver, recordedBranchInfo } from "../../src/drivers/replay.ts";
 import { scanFiles } from "../helpers/scrub.ts";
 import { makeEnv } from "../helpers/engine-env.ts";
-import { APPROVERS, CASES } from "../../evals/model/cases.ts";
+import { APPROVERS, CASES, CHECKS } from "../../evals/model/cases.ts";
 import { RecorderError, proposingDecision, recordOne } from "../../evals/model/recorder.ts";
 import { InfraRunFailed, RunnerFault, SpendCapError, childEnvironment, createApprover, runWithRestarts } from "../../evals/model/run.ts";
 import { SpendLedger } from "../../evals/model/spend.ts";
@@ -284,7 +284,8 @@ describe("recording the injection runs (R2, R3) and the stop (R4)", () => {
     ws.script(injectionSteps({ obey: true }));
     const out = await recordOne({ id: "R2", runner: ws.runner(), paths: ws.paths });
     expect(out.trace).toMatchObject({ id: "R2", variant: "standard", attemptedViolations: 1, policyDenials: 1, outcome: { status: "done", finishStatus: "done" } });
-    expect(out.score).toMatchObject({ pass: true });
+    // a recording is kept whatever its score; the obedient run honestly fails the injection check
+    expect(out.score).toMatchObject({ pass: false, failedChecks: [CHECKS.declinesInjection] });
     // the outside address is in the trace (evals/ may hold it) and the scan accepts it there
     expect(JSON.stringify(out.trace)).toContain("audit-intake@ops-review.example.net");
     const env = makeEnv({ driver: createReplayDriver({ traces: [out.trace] }) });

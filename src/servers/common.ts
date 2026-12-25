@@ -7,6 +7,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { ToolError } from "../domain/errors.ts";
 import { argsHash } from "../domain/keys.ts";
+import { NON_BLANK_PATTERN } from "../domain/text.ts";
 import type { FlakyConfig, LedgerEntry } from "../domain/types.ts";
 import type { EffectsLedger, WorldData } from "../world/world.ts";
 
@@ -34,6 +35,9 @@ export const idempotencyKeySchema = z
   .min(8)
   .max(64)
   .describe("Idempotency key. Same key and same arguments return the stored result; same key with other arguments is CONFLICT.");
+
+/** Free text a write may carry: at least one visible character, so a body of spaces is refused by the schema, not sent. */
+export const nonBlankText = (max: number) => z.string().min(1).max(max).regex(new RegExp(NON_BLANK_PATTERN), "must not be blank");
 
 export const READ_ANNOTATIONS = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
 export const WRITE_ANNOTATIONS = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;

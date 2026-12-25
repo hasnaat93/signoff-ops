@@ -190,8 +190,24 @@ describe("AC-17: request parsing", () => {
     expect(parseRequest("latest P4")).toEqual({ severity: "P4" });
     expect(parseRequest("Triage the latest open P1 or P2 issue, prepare a technical analysis")).toEqual({ severity: "P2" });
     expect(parseRequest("latest P1/P3")).toEqual({ severity: "P3" });
-    expect(parseRequest("something else entirely")).toEqual({ severity: "P2" });
-    expect(parseRequest("")).toEqual({ severity: "P2" });
+  });
+  it("AC-17: text with no id and no severity, an 'oldest' request and a second id are problems, not a default triage", () => {
+    for (const text of ["something else entirely", "", "   ", "Triage the worst open P5 issue"]) {
+      expect(parseRequest(text).problem, text).toMatch(/no issue id and no severity.*Type an issue id such as FF-2214, or latest P2\./);
+    }
+    expect(parseRequest("Triage the oldest open P4 issue").problem).toMatch(/cannot pick the oldest/);
+    expect(parseRequest("Triage FF-2150 and FF-2231").problem).toMatch(/one issue at a time.*FF-2150 and FF-2231/);
+    expect(parseRequest("Triage FF-2150, FF-2150 again").problem).toBeUndefined();
+    expect(parseRequest("Triage FF-2150 now").problem).toBeUndefined();
+  });
+  it("AC-17: the driver stops at once on a request it cannot read: no read, no write, the hint in the summary", async () => {
+    for (const text of ["Do something else entirely", "Triage the oldest open P4 issue", "Triage FF-2150 and FF-2231"]) {
+      const log = await run(text);
+      expect(names(log), text).toEqual(["finish:host__finish"]);
+      expect(log.finish).toMatchObject({ status: "stopped", evidence: [], actions: [] });
+      expect(log.finish?.summary).toMatch(/Type an issue id such as FF-2214, or latest P2\./);
+      expect(log.effects).toHaveLength(0);
+    }
   });
   it("a malformed id is kept so the tool can say it is invalid, not silently replaced by 'latest'", () => {
     expect(parseRequest("FF-99999")).toEqual({ issueId: "FF-99999", severity: "P2" });

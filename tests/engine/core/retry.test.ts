@@ -57,7 +57,9 @@ describe("AC-10: retries are bounded, use the same key, and never retry what mus
     expect(new Set(env.writeCalls().map((c) => c.idempotencyKey)).size).toBe(1);
     expect(env.writeCalls()[0].idempotencyKey).toBe(idempotencyKey(s.runId, "s2", "notify", "send_message"));
     expect(s.effects).toHaveLength(1);
-    expect(s.steps[1]).toMatchObject({ status: "recorded", attempts: 1 });
+    // the step row counts every try (3 failed, 1 that worked); the journal entry of each send counts its own
+    expect(s.steps[1]).toMatchObject({ status: "recorded", attempts: 4 });
+    expect(s.journal.filter((e) => e.type === "step_failed").map((e) => (e.data as { attempts: number }).attempts)).toEqual([3]);
     expect(s.steps[1].error).toBeUndefined();
     expect(s.crashedStepId).toBeUndefined();
     expect(s.journal.map((e) => e.type)).toEqual(expect.arrayContaining(["reconcile", "effect_recorded"]));

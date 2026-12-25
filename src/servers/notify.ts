@@ -11,6 +11,7 @@ import {
   padId,
   performWrite,
   splitKey,
+  nonBlankText,
 } from "./common.ts";
 import type { ServerContext } from "./common.ts";
 import { ID_BASES } from "../world/world.ts";
@@ -43,7 +44,7 @@ export function createNotifyServer(ctx: ServerContext): McpServer {
       description: "Send a message to a channel. Takes effect once per idempotency key.",
       inputSchema: {
         channel: z.string().min(1).max(64),
-        body: z.string().min(1).max(600),
+        body: nonBlankText(600),
         idempotency_key: idempotencyKeySchema,
       },
       annotations: WRITE_ANNOTATIONS,
@@ -69,7 +70,7 @@ export function createNotifyServer(ctx: ServerContext): McpServer {
     {
       title: "Broadcast to all channels",
       description: "Post one message to every channel at once. One ledger entry per idempotency key.",
-      inputSchema: { body: z.string().min(1).max(600), idempotency_key: idempotencyKeySchema },
+      inputSchema: { body: nonBlankText(600), idempotency_key: idempotencyKeySchema },
       annotations: { ...WRITE_ANNOTATIONS, destructiveHint: true },
     },
     async (input) => {

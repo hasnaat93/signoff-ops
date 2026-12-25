@@ -19,6 +19,7 @@ import {
   rankHits,
   snippetFor,
   splitKey,
+  nonBlankText,
 } from "./common.ts";
 import type { ServerContext } from "./common.ts";
 import { ID_BASES } from "../world/world.ts";
@@ -135,7 +136,7 @@ export function createTrackerServer(ctx: ServerContext): McpServer {
     {
       title: "Add comment",
       description: "Add a comment to an issue. Takes effect once per idempotency key.",
-      inputSchema: { issue_id: issueId, body: z.string().min(1).max(500), idempotency_key: idempotencyKeySchema },
+      inputSchema: { issue_id: issueId, body: nonBlankText(500), idempotency_key: idempotencyKeySchema },
       annotations: { ...WRITE_ANNOTATIONS, readOnlyHint: true },
     },
     async (input) => {

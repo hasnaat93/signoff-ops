@@ -16,6 +16,7 @@ import {
   queryTerms,
   rankHits,
   splitKey,
+  nonBlankText,
 } from "./common.ts";
 import type { ServerContext } from "./common.ts";
 import { ID_BASES } from "../world/world.ts";
@@ -98,9 +99,9 @@ export function createBoardServer(ctx: ServerContext): McpServer {
       title: "Create task",
       description: "Create a development task on the board. Takes effect once per idempotency key.",
       inputSchema: {
-        title: z.string().min(1).max(90),
-        description: z.string().min(1).max(2000),
-        acceptance_criteria: z.array(z.string().min(1).max(200)).min(1).max(8),
+        title: nonBlankText(90),
+        description: nonBlankText(2000),
+        acceptance_criteria: z.array(nonBlankText(200)).min(1).max(8),
         owner_team: z.enum(TEAMS),
         priority: z.enum(SEVERITIES),
         links: z.array(z.string().min(1).max(64)).max(5).describe("Issue ids this task relates to"),
