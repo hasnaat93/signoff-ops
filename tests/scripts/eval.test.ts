@@ -1,5 +1,5 @@
 /**
- * The model eval (plan 6.2) against the fake claude: result file shape and contents, failures published, infrastructure
+ * The model eval against the fake claude: result file shape and contents, failures published, infrastructure
  * losses never scored, the spending guard, run 1 saved as a recording, and the command line of both scripts.
  */
 import { spawnSync } from "node:child_process";

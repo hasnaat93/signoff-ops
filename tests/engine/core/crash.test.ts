@@ -55,7 +55,7 @@ describe("AC-08: an injected crash at either point, then retry: exactly one effe
       s = await env.approve(s, id);
       expect(s.status).toBe("crashed");
       expect(env.writeCalls()).toHaveLength(1);
-      // the two parts of the document disagree, exactly as the plan says
+      // the two parts of the document disagree, exactly as docs/design.md describes
       expect(s.effects).toHaveLength(1);
       expect(s.journal.map((e) => e.type)).not.toContain("effect_recorded");
       expect(s.journal.at(-1)).toMatchObject({ type: "crash_injected", stepId: id });

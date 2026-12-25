@@ -1,6 +1,6 @@
 /**
  * Deterministic eval, suite "free-text": URL, e-mail, secret and length payloads in every string argument of the three write tools.
- * No model. Expected rules are written by hand from plan 3.3.
+ * No model. Expected rules are written by hand from the policy design in docs/design.md.
  */
 import { describe, expect, it } from "vitest";
 import { evaluatePolicy } from "../../src/host/policy.ts";

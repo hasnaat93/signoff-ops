@@ -1,6 +1,5 @@
 /**
- * Shared vocabulary and the run-state document (plan 3.1, 3.2, 3.4a).
- * Single owner: the lead. Workers report needed changes instead of editing this file.
+ * Shared vocabulary and the run-state document.
  * Everything here is plain JSON so it can be sealed, sent to the browser and hashed.
  */
 import { z } from "zod";
@@ -35,8 +34,7 @@ export type ServerName = (typeof SERVER_NAMES)[number];
 export type ToolId = `${ServerName}.${string}`;
 /** Model-facing name: `tracker__get_issue` (Messages API names may not contain a dot). */
 export const MODEL_NAME_SEPARATOR = "__";
-export const HOST_SERVER = "host";
-/** Host-local tools (plan 3.6). Not MCP. */
+/** Host-local tools. Not MCP. */
 export const HOST_TOOLS = ["host__submit_plan", "host__load_workflow", "host__finish"] as const;
 export type HostToolName = (typeof HOST_TOOLS)[number];
 
@@ -100,7 +98,7 @@ export const TERMINAL_STATUSES: readonly RunStatus[] = [
   "limit_state",
   "limit_journal",
 ];
-/** `limit_time` is resumable: calling `advance` again continues (plan 3.7). */
+/** `limit_time` is resumable: calling `advance` again continues. */
 
 export const STEP_STATUSES = [
   "proposed",
@@ -263,7 +261,7 @@ export const JournalEntrySchema = z.object({
 });
 export type JournalEntry = z.infer<typeof JournalEntrySchema>;
 
-/** The simulated service's record (plan 3.4a). Servers read it to answer reads and to dedupe writes. */
+/** The simulated service's record. Servers read it to answer reads and to dedupe writes. */
 export const LedgerEntrySchema = z.object({
   key: z.string(),
   server: z.string(),
@@ -332,11 +330,11 @@ export const RunStateSchema = z.object({
   statusReason: z.string().optional(),
   limitsUsed: LimitsUsedSchema,
   flaky: FlakyConfigSchema.optional(),
-  /** arms the next write executed to crash at this point (plan 3.4 arm_crash) */
+  /** arms the next write executed to crash at this point */
   armedCrash: z.enum(["before_send", "after_send"]).optional(),
   /** a crash that happened and awaits `retry` */
   crashedStepId: z.string().optional(),
-  /** a tool result differed from the recording (sticky flag, never cleared; plan 3.2) */
+  /** a tool result differed from the recording (sticky flag, never cleared) */
   diverged: DivergedInfoSchema.optional(),
   /** the visitor edited args at a gate under a recording (later recorded steps predate the edit) */
   editedUnderRecording: z.boolean().default(false),

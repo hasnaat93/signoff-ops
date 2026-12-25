@@ -1,5 +1,5 @@
 /**
- * Shared server plumbing (plan 3.4, 3.4a). Servers know nothing of policy and import nothing from the host.
+ * Shared server plumbing. Servers know nothing of policy and import nothing from the host.
  * Writes go through `performWrite`: flaky gate, key lookup, args comparison, counter-based ids, ledger append, `onWrite`, reply.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -48,7 +48,7 @@ export function errorResult(err: ToolError): CallToolResult {
 }
 
 /**
- * Fault injection (plan 3.4). If `ctx.flaky` names this tool, count the call and fail the first `failFirst` calls
+ * Fault injection. If `ctx.flaky` names this tool, count the call and fail the first `failFirst` calls
  * with UNAVAILABLE (retryable) before anything else happens, so the ledger is never touched by a failed call.
  */
 export function flakyGate(ctx: ServerContext, toolId: string): CallToolResult | null {

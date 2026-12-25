@@ -1,5 +1,5 @@
 /**
- * Workflow templates (plan 3.10): `workflows/<name>/SKILL.md` plus `steps.json`, read with fs from `process.cwd()`.
+ * Workflow templates: `workflows/<name>/SKILL.md` plus `steps.json`, read with fs from `process.cwd()`.
  * The two `fs.readFileSync(path.join(process.cwd(), "workflows", name, ...))` calls below keep that exact form: with a
  * dynamic `name` the build traces every `workflows/*` file into the route (AC-24, `tests/build/nft.test.ts`).
  *

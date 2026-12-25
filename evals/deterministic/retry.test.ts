@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite retry (plan 6.1, AC-10). No model.
+ * Deterministic eval, suite retry (AC-10). No model.
  * A flaky service fails the first n calls to a write tool (n = 0..4). The engine makes at most 3 attempts per send, with the same
  * key, delays 200 then 400 ms. Success iff n < 3; attempts = min(n + 1, 3); effects at most 1. After exhaustion, one Retry
  * press sends again with the same key and the write is recorded once.

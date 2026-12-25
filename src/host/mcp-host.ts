@@ -1,4 +1,4 @@
-/** The MCP client side (plan 3.1). In-memory transport per request (hosted and tests); stdio only for the local kill test. */
+/** The MCP client side. In-memory transport per request (hosted and tests); stdio only for the local kill test. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { ToolErrorSchema } from "../domain/errors.ts";
+import { IDEMPOTENCY_ARG } from "../domain/keys.ts";
 import type { ToolError } from "../domain/errors.ts";
 import { redactString } from "../domain/redact.ts";
 import { LedgerEntrySchema, SERVER_NAMES } from "../domain/types.ts";
@@ -148,8 +149,8 @@ function createHostCore(opts: CoreOptions): TestableHost {
       if (conn.closed) return failure("TRANSPORT_CLOSED", "the transport is closed", true, true);
       // The host's key always wins: a key in the caller's arguments is dropped first.
       const args: Record<string, unknown> = { ...req.args };
-      delete args.idempotency_key;
-      if (req.idempotencyKey !== undefined) args.idempotency_key = req.idempotencyKey;
+      delete args[IDEMPOTENCY_ARG];
+      if (req.idempotencyKey !== undefined) args[IDEMPOTENCY_ARG] = req.idempotencyKey;
       try {
         const result = await conn.client.callTool({ name: req.tool, arguments: args }, undefined, { timeout: req.timeoutMs });
         return mapResult(result as { isError?: boolean; content?: unknown; structuredContent?: unknown });
@@ -297,7 +298,7 @@ function escapeAttr(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-/** Wraps untrusted results: <tool_result server=".." tool=".." trust="untrusted-data">...</tool_result> (plan 3.3). */
+/** Wraps untrusted results: <tool_result server=".." tool=".." trust="untrusted-data">...</tool_result>. */
 export function wrapUntrusted(server: string, tool: string, text: string): string {
   // A closing tag inside the data would end the wrapper early: break it up.
   const safe = text.replace(/<(\s*)\/(\s*)tool_result/gi, "<$1\\/$2tool_result");

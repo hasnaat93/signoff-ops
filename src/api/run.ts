@@ -1,5 +1,5 @@
 /**
- * POST /api/run (plan 3.1, 3.4a, 3.7, 7, AC-15, AC-24). One stateless request per action:
+ * POST /api/run (AC-15, AC-24). One stateless request per action:
  *
  *   guard (415, 403, 413, 429, 400) -> parse the action -> seal secret (503 on Vercel without SEAL_SECRET)
  *   -> open the seal (400 bad_seal | old_version) -> fresh host and engine -> apply -> seq + 1 -> size caps -> seal -> view.
@@ -52,7 +52,7 @@ export const MAX_ACTION_STRING = 2000;
 /**
  * The seal is base64url, so a sealed state is 4/3 the size of its JSON, and it has to fit the request body cap together
  * with the action (an edit carries up to a few KB of arguments). A state above this many JSON bytes could be sealed but
- * never sent back, so the API ends such a run as `limit_state` and compacts it. The plan's 256 KB state cap
+ * never sent back, so the API ends such a run as `limit_state` and compacts it. The 256 KB state cap
  * (MAX_STATE_BYTES) is the upper bound; this is the effective one.
  */
 const ENVELOPE_ALLOWANCE_BYTES = 16 * 1024;

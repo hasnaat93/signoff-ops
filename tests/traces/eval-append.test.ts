@@ -43,7 +43,7 @@ describe("runEval --append", () => {
     expect(fs.readFileSync(path.join(ws.resultsDir, "model-latest.json"), "utf8")).toBe(fs.readFileSync(dated(), "utf8"));
   });
 
-  it("keeps the case order of the plan even when a later case is run first", async () => {
+  it("keeps the case order of the eval even when a later case is run first", async () => {
     ws.script([...ownerSteps(), ...notFoundSteps()]);
     await runEval({ ...base(), cases: pick("E5"), n: 1, runner: ws.runner(), append: true });
     await runEval({ ...base(), cases: pick("E4"), n: 1, runner: ws.runner(), append: true });

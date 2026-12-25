@@ -1,4 +1,4 @@
-/* Desk components (plan 5.2, 5.3). Colours come only from the tokens in app/globals.css. */
+/* Desk components. Colours come only from the tokens in app/globals.css. */
 
 .desk {
   display: flex;

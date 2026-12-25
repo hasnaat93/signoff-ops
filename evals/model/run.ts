@@ -1,5 +1,5 @@
 /**
- * The shared runner of the recorder and the model eval (plan 4, 6.2).
+ * The shared runner of the recorder and the model eval.
  *
  * It builds this repo's own engine (real in-memory MCP host over the real servers and world, the policy file, the
  * system clock, this repo's prompts) with the `claude-code` driver, and drives it: `advance` until a gate, the scripted

@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite crash-matrix (plan 6.1, AC-08). No model.
+ * Deterministic eval, suite crash-matrix (AC-08). No model.
  * 3 write tools x 2 crash points x 2 retry counts x 5 seeds = 60 cases. Each case injects a crash (`InjectedCrash`) after the
  * intent is logged (before_send) or after the service call returned (after_send), then presses Retry.
  *

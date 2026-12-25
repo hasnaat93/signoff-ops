@@ -176,7 +176,6 @@ describe("scrub scanner: finds each pattern class in an in-memory dirty file", (
       "tests/scrub.test.ts",
       "tests/helpers/scrub.ts",
       "tests/domain/redact.test.ts",
-      "docs/plan.md",
     ];
     for (const path of allowed) expect(scanFiles([{ path, content: text }]), path).toEqual([]);
     for (const path of ["src/engine/state.ts", "docs/design.md", "evals/traces/r1.json", "tests/engine/journal.test.ts", "tests/domain/sub/x.test.ts"]) {
@@ -231,7 +230,7 @@ describe("scrub: the repository", () => {
     const paths = files.map((f) => f.path);
     expect(files.length).toBeGreaterThan(20);
     expect(paths).toContain("src/domain/redact.ts");
-    expect(paths).toContain("docs/plan.md");
+    expect(paths).toContain("docs/design.md");
     expect(paths.some((p) => p.startsWith("node_modules/") || p.startsWith(".next/"))).toBe(false);
     expect(paths).not.toContain("package-lock.json");
     expect(paths).not.toContain(".scrub-extra");

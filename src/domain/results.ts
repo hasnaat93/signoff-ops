@@ -1,4 +1,4 @@
-/** Shapes of evals/results/*.json (plan 6.1, 6.2). Single owner of the shapes: the lead. */
+/** Shapes of evals/results/*.json. */
 import { z } from "zod";
 
 export const DeterministicResultSchema = z.object({

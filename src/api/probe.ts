@@ -1,5 +1,5 @@
 /**
- * POST /api/probe (plan 3.4a, 5.2 Policy tab, AC-24). The visitor names a policy tool id and types arguments; the real
+ * POST /api/probe (AC-24). The visitor names a policy tool id and types arguments; the real
  * validator and policy answer.
  *
  * - Reads RUN against the frozen synthetic world with an empty ledger. The result is bounded (20 rows, 6 KB) and redacted.

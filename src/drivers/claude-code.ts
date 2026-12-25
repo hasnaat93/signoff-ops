@@ -1,5 +1,5 @@
 /**
- * Driver "claude-code" (plan 3.9): one headless `claude -p` call per model step. Used only by the local recorder and
+ * Driver "claude-code": one headless `claude -p` call per model step. Used only by the local recorder and
  * the local model eval (`scripts/record.ts`, `scripts/eval-model.ts`), never by the hosted app.
  *
  * THIS IS A DIFFERENT PROTOCOL FROM THE MESSAGES API LOOP in `anthropic.ts`. Claude Code runs with all of its own tools
@@ -8,7 +8,7 @@
  * There are no tool_use or tool_result blocks and no thinking blocks here. The transcript is rendered as text, the tool
  * specs are written into the system prompt, and the CLI's `structured_output` field is the model's decision.
  *
- * What one step runs (RULES.md, verified on this machine), with the prompt on STDIN because the Windows command line is
+ * What one step runs (checked by hand on the machine that made the recordings), with the prompt on STDIN because the Windows command line is
  * limited to about 32k characters:
  *   claude -p --model claude-opus-5-6 --effort low --tools "" --setting-sources "" --strict-mcp-config
  *     --disable-slash-commands --no-session-persistence --system-prompt <system + tool specs> --json-schema <schema>

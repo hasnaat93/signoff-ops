@@ -1,4 +1,4 @@
-/** POST /api/verify (plan 3.4a): checks the hash chain of a journal the visitor pasted. No secret, no state. */
+/** POST /api/verify: checks the hash chain of a journal the visitor pasted. No secret, no state. */
 import { VerifyRequestSchema } from "../domain/api.ts";
 import type { VerifyResponse } from "../domain/api.ts";
 import { verifyJournal } from "../engine/journal.ts";

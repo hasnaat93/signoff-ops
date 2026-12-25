@@ -1,6 +1,7 @@
 /** Builds the catalog from live `tools/list` output plus policy (AC-01, AC-02). */
 import type { Policy } from "./policy-config.ts";
 import type { Catalog, CatalogTool, JsonSchema, McpAnnotations } from "./types.ts";
+import { IDEMPOTENCY_ARG } from "../domain/keys.ts";
 import { toModelName } from "../domain/types.ts";
 import type { ServerName, ToolId } from "../domain/types.ts";
 
@@ -12,16 +13,13 @@ export interface ListedTool {
   annotations?: Record<string, unknown>;
 }
 
-/** The field the host adds to every write call; the model never sees it. */
-const HOST_KEY_FIELD = "idempotency_key";
-
 /** Same schema without `idempotency_key` in `properties` and `required`. The input is not modified. */
 export function toModelSchema(schema: JsonSchema): JsonSchema {
   const copy = structuredClone(schema);
   const props = copy.properties;
-  if (props !== null && typeof props === "object") delete (props as Record<string, unknown>)[HOST_KEY_FIELD];
+  if (props !== null && typeof props === "object") delete (props as Record<string, unknown>)[IDEMPOTENCY_ARG];
   if (Array.isArray(copy.required)) {
-    const rest = copy.required.filter((r) => r !== HOST_KEY_FIELD);
+    const rest = copy.required.filter((r) => r !== IDEMPOTENCY_ARG);
     if (rest.length > 0) copy.required = rest;
     else delete copy.required;
   }

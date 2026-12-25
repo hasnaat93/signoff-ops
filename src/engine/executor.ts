@@ -1,5 +1,5 @@
 /**
- * Read and write execution (plan 3.2, 3.4) and the runtime helpers the loop and the engine actions share.
+ * Read and write execution and the runtime helpers the loop and the engine actions share.
  *
  * The engine keeps no hidden state: everything it needs to resume lives in `RunState`. Facts this file relies on:
  *  - A model step is "open" while the last message is the assistant message and some of its calls are not answered.
@@ -70,7 +70,7 @@ export function addJournal(rt: Rt, type: JournalType, stepId: string | undefined
   rt.state.journal.push(makeEntry(rt.state.journal, rt.deps.clock, { type, ...(stepId === undefined ? {} : { stepId }), data }));
 }
 
-/** Copies the service's record and the fault-injection counter back into the state (plan 3.1: the engine persists the host snapshot). */
+/** Copies the service's record and the fault-injection counter back into the state. */
 export function syncHost(rt: Rt): void {
   const snap = rt.deps.host.snapshot();
   rt.state.effects = snap.effects.map((e) => ({ ...e }));
@@ -416,7 +416,7 @@ function setLatestApproval(rt: Rt, stepId: string, a: Approval): void {
   rt.state.approvals[latestApprovalIndex(rt.state, stepId)] = a;
 }
 
-/** The arguments about to go out no longer match the approval (plan 3.2 step 4): void it, re-check them, and ask again. */
+/** The arguments about to go out no longer match the approval: void it, re-check them, and ask again. */
 function voidAndAskAgain(rt: Rt, rec: StepRecord, approval: Approval): SendOutcome {
   // `hash` of a void approval is the APPROVAL hash of the arguments as they are now (run, step, tool, args, policy version).
   const currentApprovalHash = approvalHash({ ...subjectOf(rt, rec), policyVersion: rt.deps.policy.version });
@@ -460,7 +460,7 @@ function voidAndAskAgain(rt: Rt, rec: StepRecord, approval: Approval): SendOutco
 }
 
 /**
- * Sends an approved write (plan 3.2 steps 4 to 7).
+ * Sends an approved write.
  *  - mode "first": check the approval against the arguments about to go out, log intent, call, record.
  *  - mode "resend": the step already has intent (it crashed or failed): call again with the same key and journal `reconcile`.
  * Throws InjectedCrash at crash point A (after `intent_logged`) or B (after the call returned, before `effect_recorded`).
@@ -556,6 +556,4 @@ export function handleCrash(rt: Rt, crash: InjectedCrash): void {
   addJournal(rt, "crash_injected", id, { point: crash.point, ...(rec?.key === undefined ? {} : { key: rec.key }) });
 }
 
-export function isoNow(rt: Rt): string {
-  return isoAt(rt.deps.clock);
-}
+

@@ -31,6 +31,11 @@ describe("seal secret rule", () => {
     expect(existsSync(join(dir, ".data"))).toBe(false);
   });
 
+  it("AC-15: a SEAL_SECRET shorter than 32 characters counts as unset", () => {
+    expect(getSealSecret({ SEAL_SECRET: "x".repeat(31), VERCEL: "1" }, { dataDir: tempDir() })).toMatchObject({ ok: false, status: 503 });
+    expect(getSealSecret({ SEAL_SECRET: "x".repeat(32), VERCEL: "1" }, { dataDir: tempDir() }).ok).toBe(true);
+  });
+
   it("AC-15: an empty SEAL_SECRET counts as unset", () => {
     expect(getSealSecret({ SEAL_SECRET: "", VERCEL: "1" }, { dataDir: tempDir() })).toMatchObject({ ok: false, status: 503 });
   });

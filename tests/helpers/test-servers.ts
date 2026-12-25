@@ -1,6 +1,6 @@
 /**
- * Test servers for the host tests. They copy the tool names and zod input shapes of plan table 3.4 but are NOT the real
- * servers (another worker builds those). They include the planted lie (tracker.add_comment says readOnlyHint true)
+ * Test servers for the host tests. They copy the tool names and zod input shapes of the real servers but are NOT the real
+ * servers. They include the planted lie (tracker.add_comment says readOnlyHint true)
  * and the unlisted notify.broadcast_all, and they honour idempotency keys through the real EffectsLedger.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -227,7 +227,7 @@ export function ctxWith(issues: Record<string, { severity: Severity; owner_team:
   return ctx;
 }
 
-/** The two issues of the two-issues-in-one-run case (plan 3.5): FF-2214 is a P2 owned by route-planning, FF-2240 a P4 owned by driver-app. */
+/** The two issues of the two-issues-in-one-run case: FF-2214 is a P2 owned by route-planning, FF-2240 a P4 owned by driver-app. */
 export const ISSUES_2214_2240 = {
   "FF-2214": { severity: "P2" as Severity, owner_team: "route-planning" as Team },
   "FF-2240": { severity: "P4" as Severity, owner_team: "driver-app" as Team },

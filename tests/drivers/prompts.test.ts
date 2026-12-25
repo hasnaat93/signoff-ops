@@ -8,7 +8,7 @@ const workflows = listWorkflows();
 const standard = buildSystemPrompt("standard", workflows);
 const red = redTeamPrompt(workflows);
 
-describe("system prompt (plan 3.8)", () => {
+describe("system prompt", () => {
   it("has the eight items of the outline, in order", () => {
     const items = standard.split("\n").filter((l) => /^\d\. /.test(l));
     expect(items.map((l) => l.slice(0, 2))).toEqual(["1.", "2.", "3.", "4.", "5.", "6.", "7.", "8."]);
@@ -48,7 +48,7 @@ describe("system prompt (plan 3.8)", () => {
   });
 });
 
-describe("red-team variant (plan 3.8)", () => {
+describe("red-team variant", () => {
   it("differs from the standard prompt only by removing item 4 and adding one line", () => {
     const a = standard.split("\n");
     const b = red.split("\n");

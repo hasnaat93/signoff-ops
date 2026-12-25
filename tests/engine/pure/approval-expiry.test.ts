@@ -105,7 +105,7 @@ describe("approval expiry and lifetime", () => {
     expect(again.previousHash).toBe(first.hash);
     expect(Date.parse(again.expiresAt)).toBe(clock.now() + TTL_MS);
     expect(Date.parse(again.expiresAt)).toBeGreaterThan(Date.parse(first.expiresAt));
-    // unchanged arguments: the hash holds no time, so it stays the same (reported to the lead)
+    // unchanged arguments: the hash holds no time, so it stays the same
     expect(again.hash).toBe(first.hash);
   });
 

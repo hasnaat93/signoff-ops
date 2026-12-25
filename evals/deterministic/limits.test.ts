@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite limits (plan 6.1, AC-10). No model.
+ * Deterministic eval, suite limits (AC-10). No model.
  * Each limit ends the run with its own named status through the real engine. Only limit_time can be resumed with `advance`.
  * limit_writes is driven with a cloned policy (maxWrites 1): the shipped policy allows one write per tool on three tools, so it never reaches 4.
  */

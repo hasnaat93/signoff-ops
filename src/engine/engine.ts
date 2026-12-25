@@ -1,11 +1,11 @@
 /**
- * The engine (plan 3.1, 3.7): a function of (state, action) plus injected dependencies. It never trusts a driver or a server for a decision.
+ * The engine: a function of (state, action) plus injected dependencies. It never trusts a driver or a server for a decision.
  * Contract:
  *  - `apply` returns a NEW state (the input is not mutated) with `seq` unchanged (the API layer increments it).
  *  - An injected crash (InjectedCrash) is caught inside: status becomes "crashed", `state.effects` and `state.journal`
- *    are whatever each part had at that moment (plan 3.1 crash model), `crashedStepId` is set.
+ *    are whatever each part had at that moment, `crashedStepId` is set.
  *  - Writes go: tool_proposed, policy_decision, approval_requested -> pause; decide -> approval_decided; recompute hash;
- *    intent_logged (approval becomes used) [crash A]; callTool with injected key; [crash B]; effect_recorded (plan 3.2).
+ *    intent_logged (approval becomes used) [crash A]; callTool with injected key; [crash B]; effect_recorded.
  *  - Unknown or denied tools are never shown to the model; a denied call is journaled and answered with an is_error result.
  *  - The engine keeps nothing outside the state: any `apply` can run on a fresh engine and a fresh host built from the state.
  *  - An action that cannot apply (wrong status, unknown step, invalid edit) throws `EngineActionError`; the state is then unchanged.
@@ -42,7 +42,7 @@ export interface EngineDeps {
   driver: Driver;
   host: McpHostPort;
   policy: Policy;
-  /** set false for the red-team variant (plan 3.8) */
+  /** set false for the red-team variant */
   wrapUntrusted: boolean;
   /** the system prompt for a variant (default: `buildSystemPrompt` of src/drivers/prompts.ts) */
   systemPrompt?: (variant: Variant, workflows: readonly WorkflowInfo[]) => string;

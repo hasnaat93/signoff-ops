@@ -1,6 +1,6 @@
 /**
- * Recorded runs (plan 4). A trace stores the MODEL's decisions only; tools, policy and the gate run for real on replay.
- * Traces are never edited by hand. Single owner of the shape: the lead.
+ * Recorded runs. A trace stores the MODEL's decisions only; tools, policy and the gate run for real on replay.
+ * Traces are never edited by hand.
  */
 import { z } from "zod";
 import { RECORDED_IDS, RUN_STATUSES, VARIANTS } from "./types.ts";

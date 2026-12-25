@@ -55,7 +55,7 @@ function triggerDownload(file: { filename: string; text: string; mime: string })
 
 export function Desk({ recordings = [] }: DeskProps) {
   const recordingsKey = recordings.map((r) => r.id).join("|");
-  const stableRecordings = useMemo(() => recordings, [recordingsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stableRecordings = useMemo(() => recordings, [recordingsKey]);
   const available = useMemo(() => availableSources(stableRecordings), [stableRecordings]);
   const [state, rawDispatch] = useReducer(deskReducer, stableRecordings, initialState);
   const [ready, setReady] = useState(false);
@@ -86,14 +86,13 @@ export function Desk({ recordings = [] }: DeskProps) {
       clearSaved(storage);
     }
     setReady(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep the sealed blob, the view and the chosen source in sessionStorage.
   useEffect(() => {
     if (!ready) return;
     saveState(safeSessionStorage(), state, Date.now());
-  }, [ready, state.source, state.request, state.sealed, state.view, state.viewAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, state.source, state.request, state.sealed, state.view, state.viewAt]);
 
   // The Recordings tab asks the Desk to select a recorded run and show itself.
   useEffect(() => {

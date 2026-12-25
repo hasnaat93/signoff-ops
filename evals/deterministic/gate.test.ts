@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite gate (plan 6.1, AC-04). No model.
+ * Deterministic eval, suite gate (AC-04). No model.
  * 200 seeded write proposals across the three write tools (some valid, some invalid or denied) go through the real engine,
  * the real policy and the real servers. A transport spy records every call the engine makes to a server.
  * Invariant: no write call reaches a service before an approve (or edit) decision, and what is sent is exactly what was approved.

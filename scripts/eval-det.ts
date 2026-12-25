@@ -1,5 +1,5 @@
 /**
- * `npm run eval:det`: the deterministic eval (plan 6.1, AC-26). No model, no network.
+ * `npm run eval:det`: the deterministic eval (AC-26). No model, no network.
  *
  * It runs the vitest files in evals/deterministic with the JSON reporter, maps the report to the shape in
  * src/domain/results.ts (one suite per top-level `describe("suite: <name>")`, one case per test), checks the invariant

@@ -1,6 +1,6 @@
 /**
- * Wave 2 integration: the real engine, the real in-memory host and servers and the real policy, driven by the real
- * template, obedient-stub and replay drivers (each worker tested its driver against a harness that stood in for the engine).
+ * Integration: the real engine, the real in-memory host and servers and the real policy, driven by the real
+ * template, obedient-stub and replay drivers.
  */
 import { describe, expect, it } from "vitest";
 import { createReplayDriver } from "../../src/drivers/replay.ts";

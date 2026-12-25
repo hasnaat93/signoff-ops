@@ -1,6 +1,5 @@
 /**
- * Wire shapes of the HTTP API (plan 3.4a). Shared by routes, src/api/*, the Desk and tests.
- * Single owner: the lead.
+ * Wire shapes of the HTTP API. Shared by routes, src/api/*, the Desk and tests.
  */
 import { z } from "zod";
 import { CRASH_POINTS } from "./errors.ts";
@@ -11,7 +10,7 @@ export const MAX_JSON_DEPTH = 8;
 export const MAX_PROBE_ARGS_BYTES = 4 * 1024;
 export const MAX_STATE_BYTES = 256 * 1024;
 export const MAX_JOURNAL_ENTRIES = 200;
-/** per-IP token bucket per instance (best effort, plan 7) */
+/** per-IP token bucket per instance (best effort; behind Vercel the first X-Forwarded-For entry is set by the platform, and the WAF rule is the real limit) */
 export const RATE_LIMIT_PER_MINUTE = 30;
 export const SEAL_HEADER_VERSION = "signoff-ops/v1|";
 

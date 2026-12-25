@@ -1,5 +1,5 @@
 /**
- * Turning a finished run into a committed trace (plan 4, AC-20, AC-21) and keeping src/traces.ts in step with the files.
+ * Turning a finished run into a committed trace (AC-20, AC-21) and keeping src/traces.ts in step with the files.
  *
  * A trace is built from the run's own state: decisions from the assistant messages (`decisionsFromState`), result hashes
  * from the engine's steps. Nothing is typed in by hand and an existing trace is never edited: a file is written only if

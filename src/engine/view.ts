@@ -1,5 +1,5 @@
 /**
- * RunState -> RunView (plan 5). Pure. `nowMs` drives approval countdowns. Every string that can carry data from a
+ * RunState -> RunView. Pure. `nowMs` drives approval countdowns. Every string that can carry data from a
  * tool, a model or a visitor is redacted, and long result text is cut at 2000 characters.
  * The view is derived, never stored, and never changes the state.
  *

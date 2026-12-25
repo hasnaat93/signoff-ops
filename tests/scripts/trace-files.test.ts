@@ -1,5 +1,5 @@
 /**
- * The committed recordings in evals/traces/ and src/traces.ts, which the recorder generates from them (plan 4).
+ * The committed recordings in evals/traces/ and src/traces.ts, which the recorder generates from them.
  * Replay of each trace through the engine is AC-20 and lives with the replay tests; this file checks the files and the list.
  */
 import fs from "node:fs";

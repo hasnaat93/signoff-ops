@@ -1,6 +1,6 @@
 /**
  * Deterministic eval, suite "policy": 48 tool and argument cases with the expected decision and rule.
- * No model. The expected values are written by hand from plan 3.3 (default deny; deny order not_in_policy, max_per_run,
+ * No model. The expected values are written by hand from the policy design (default deny; deny order not_in_policy, max_per_run,
  * arg_length, secret_in_args, arg_pattern, arg_enum), not copied from the evaluator's output.
  */
 import { describe, expect, it } from "vitest";

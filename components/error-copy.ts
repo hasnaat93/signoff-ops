@@ -9,7 +9,7 @@ export interface ErrorCopy {
 
 const STALE = "This saved run was modified or came from another deployment. Start a new run.";
 
-/** Copy of plan 5.2 (Error). The server's own message, if any, is shown as plain text under it. */
+/** The text the Desk shows for each error code. The server's own message, if any, is shown as plain text under it. */
 export function errorCopy(error: DeskError): ErrorCopy {
   switch (error.code) {
     case "bad_seal":

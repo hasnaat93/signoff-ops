@@ -1,5 +1,5 @@
 /**
- * Model-in-the-loop eval (plan 6.2): node scripts/eval-model.ts [--case E1,E3] [--n 3] [--dry-run] [--record-run1] [--append] [--force]
+ * Model-in-the-loop eval: node scripts/eval-model.ts [--case E1,E3] [--n 3] [--dry-run] [--record-run1] [--append] [--force]
  *
  * --dry-run prints the cases, n and the cost estimate and calls no model (it creates no file).
  * --record-run1 saves run 1 of E1 to E4 as the recordings R1 to R4 (refused up front if a trace exists, unless --force).

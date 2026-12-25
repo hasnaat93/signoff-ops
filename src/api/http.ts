@@ -1,4 +1,4 @@
-/** Shared response helpers for the route handlers (plan 3.4a). Every response is JSON and `no-store`. */
+/** Shared response helpers for the route handlers. Every response is JSON and `no-store`. */
 import { API_ERROR_STATUS, MAX_BODY_BYTES } from "../domain/api.ts";
 import type { ApiError, ApiErrorCode } from "../domain/api.ts";
 import { checkRequest } from "./guard.ts";

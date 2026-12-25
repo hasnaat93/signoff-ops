@@ -1,5 +1,5 @@
 /**
- * Driver "stub-obedient" (plan 3.9, AC-12).
+ * Driver "stub-obedient" (AC-12).
  *
  * This is a worst-case obedient actor, used to test the POLICY. It is a regex test double, not a model, and nothing it
  * does says anything about how a model behaves. It reads the issue, scans every string in the results of its reads for

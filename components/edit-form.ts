@@ -1,5 +1,5 @@
 /**
- * Turns a tool's input JSON Schema into edit-form fields and back (plan 5.1 step 2).
+ * Turns a tool's input JSON Schema into edit-form fields and back.
  * Handles string, number, integer, enum, boolean and arrays of strings. Anything else is shown as a JSON box and
  * passed through unchanged, so "Edit" always returns the full argument object.
  */

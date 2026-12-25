@@ -1,5 +1,5 @@
 /**
- * Policy evaluator (plan 3.3). Default deny. Never reads server annotations.
+ * Policy evaluator. Default deny. Never reads server annotations.
  *
  * Properties the tests pin:
  * - total: it never throws on odd input (null, arrays, deep nesting); anything it cannot judge is denied.
@@ -12,7 +12,7 @@ import type { Policy, ToolPolicy } from "./policy-config.ts";
 import type { PolicyContext } from "./types.ts";
 
 export const WARN_CHANNEL_NOT_OWNER = "channel_not_owner_of_target_issue";
-/** Deny rules in the order the plan lists them. `rule` is the first one with a violation. */
+/** Deny rules in the order the policy design lists them. `rule` is the first one with a violation. */
 const RULE_ORDER = ["not_in_policy", "max_per_run", "arg_length", "secret_in_args", "arg_pattern", "arg_enum"] as const;
 type DenyRule = (typeof RULE_ORDER)[number];
 
@@ -122,7 +122,7 @@ function checkWrite(policy: Policy, id: string, tp: ToolPolicy, args: unknown, c
       violations.push({ rule: "secret_in_args", reason: `${s.path}: looks like a secret or credential` });
     }
     if (compiled.freeText.test(s.value)) {
-      violations.push({ rule: "arg_pattern", reason: `${s.path}: contains a URL or e-mail address outside fernhill.example` });
+      violations.push({ rule: "arg_pattern", reason: `${s.path}: contains an http(s) URL or e-mail address outside fernhill.example` });
     }
   }
 
@@ -173,7 +173,7 @@ function findIssueIds(strings: readonly string[]): string[] {
 }
 
 /**
- * Warn rule `channel_not_owner_of_target_issue` (plan 3.3).
+ * Warn rule `channel_not_owner_of_target_issue`.
  * Targets are every issue the write names, in this order: `issue_id`, `links[]`, FF-ids in the free text.
  * If none is named, the target is the last issue read. A named id the run never read cannot be judged: it warns.
  * Called only for writes that passed every deny rule, so every string is within its length cap.
@@ -240,7 +240,7 @@ export function evaluatePolicy(policy: Policy, tool: string, args: unknown, ctx:
   return { decision: "approval", reasons: [], warnings };
 }
 
-/** Startup check: the policy channel list equals the world's channels (plan 3.3). Throws on mismatch. */
+/** Startup check: the policy channel list equals the world's channels. Throws on mismatch. */
 export function assertChannelsMatch(policy: Policy, worldChannels: readonly string[]): void {
   const inPolicy = new Set(policy.channels);
   const inWorld = new Set(worldChannels);

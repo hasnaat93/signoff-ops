@@ -41,5 +41,5 @@ export function isoAt(clock: Clock): string {
   return new Date(clock.now()).toISOString();
 }
 
-/** The fixed "synthetic today" of the seeded world (plan 3.5). */
+/** The fixed "synthetic today" of the seeded world. */
 export const WORLD_NOW_ISO = "2026-03-12T09:00:00Z";

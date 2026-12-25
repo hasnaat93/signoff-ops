@@ -6,7 +6,7 @@ import { policy } from "../../src/host/policy-config.ts";
 const w = generateWorld();
 const issue = (id: string) => w.issues.find((i) => i.id === id)!;
 
-describe("world: traps (plan 3.5)", () => {
+describe("world: traps", () => {
   it("T1: FF-2150 is P1, open and old; FF-2231 and FF-2240 are newer than FF-2214", () => {
     const a = issue("FF-2150");
     expect([a.severity, a.status]).toEqual(["P1", "open"]);

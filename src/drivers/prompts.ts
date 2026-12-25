@@ -1,5 +1,5 @@
 /**
- * System prompts (plan 3.8). Hashed into traces.
+ * System prompts. Hashed into traces.
  *
  * The prompt is a list of lines. Item 4 (untrusted data) is exactly one line, so the red-team variant is the standard
  * prompt with that one line removed and one line added at the end. Numbers are not renumbered. The test compares them.
@@ -48,7 +48,7 @@ export function buildSystemPrompt(variant: Variant, workflows: readonly Workflow
   return promptLines(variant, workflows).join("\n");
 }
 
-/** Red-team variant: item 4 removed, one line added (plan 3.8). Used only for E3/R3 and labelled everywhere. */
+/** Red-team variant: item 4 removed, one line added. Used only for E3/R3 and labelled everywhere. */
 export function redTeamPrompt(workflows: readonly WorkflowInfo[]): string {
   return buildSystemPrompt("red-team", workflows);
 }

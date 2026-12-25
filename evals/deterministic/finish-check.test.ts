@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite finish-check (plan 6.1, AC-16). No model.
+ * Deterministic eval, suite finish-check (AC-16). No model.
  * Six lying or sloppy finishes must be rejected; three honest ones accepted. The lies are scripted here: this tests the
  * check, it does not measure a model.
  */

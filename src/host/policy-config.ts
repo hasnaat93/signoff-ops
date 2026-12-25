@@ -1,6 +1,6 @@
 /**
- * Policy schema and loader (plan 3.3). The file decides read/write class and approval; annotations from servers never do.
- * Single owner: the lead (schema). The evaluator lives in policy.ts.
+ * Policy schema and loader. The file decides read/write class and approval; annotations from servers never do.
+ * The evaluator lives in policy.ts.
  */
 import { z } from "zod";
 import policyJson from "../../policy/policy.json" with { type: "json" };

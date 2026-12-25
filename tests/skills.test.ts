@@ -158,7 +158,7 @@ describe("AC-25: the checks themselves catch bad input", () => {
   });
   it("broken links are reported, anchors and web links are not", () => {
     const dir = path.join(ROOT, "docs");
-    expect(brokenLinks("[a](plan.md#x) [b](https://example.com/x) [c](#top)", dir)).toEqual([]);
+    expect(brokenLinks("[a](design.md#x) [b](https://example.com/x) [c](#top)", dir)).toEqual([]);
     expect(brokenLinks("[a](no-such-file.md) [b](../README-missing.md#y)", dir)).toEqual(["no-such-file.md", "../README-missing.md#y"]);
   });
   it("settings with a hook, an extra permission or bad JSON are reported", () => {

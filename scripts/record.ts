@@ -1,5 +1,5 @@
 /**
- * Records ONE agent run (plan 4): node scripts/record.ts <R1|R1b|R2|R3|R4> [--force] [--prior-runs N]
+ * Records ONE agent run: node scripts/record.ts <R1|R1b|R2|R3|R4> [--force] [--prior-runs N]
  *
  * Runs this repo's own engine with the claude-code driver and the scripted approver of the case, then writes
  * evals/traces/<id>.json (after the scrub pass) and regenerates src/traces.ts. It spends real money, within the ledger in

@@ -16,7 +16,7 @@ function countBy<T>(items: readonly T[], f: (t: T) => string): Record<string, nu
   return out;
 }
 
-describe("world: pinned counts (plan 3.5)", () => {
+describe("world: pinned counts", () => {
   for (const seed of SEEDS) {
     describe(`seed ${seed}`, () => {
       const w: WorldData = generateWorld(seed);

@@ -1,4 +1,4 @@
-/** State helpers (plan 3.4a). */
+/** State helpers. */
 import { MAX_STATE_BYTES } from "../domain/api.ts";
 import type { RunState } from "../domain/types.ts";
 import { STATE_VERSION } from "../domain/types.ts";

@@ -8,17 +8,6 @@ export const ToolErrorSchema = z.object({
 });
 export type ToolError = z.infer<typeof ToolErrorSchema>;
 
-/** Codes the servers and host use. Others are allowed; these are the ones tests rely on. */
-export const ERROR_CODES = [
-  "NOT_FOUND",
-  "CONFLICT",
-  "UNAVAILABLE",
-  "INVALID_INPUT",
-  "TIMEOUT",
-  "TRANSPORT_CLOSED",
-  "INTERNAL",
-] as const;
-
 /** Thrown by the engine at an injected crash point (AC-08). Never thrown by anything else. */
 export class InjectedCrash extends Error {
   point: CrashPoint;

@@ -1,5 +1,5 @@
 /**
- * Driver "replay" (plan 3.9, 4, AC-18).
+ * Driver "replay" (AC-18).
  *
  * Only the MODEL's decisions are replayed. Tools, validators, policy and the gate run for real on every request, so a
  * replay can disagree with its recording; when it does, this driver says so and never hides it.

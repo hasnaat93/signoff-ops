@@ -1,6 +1,6 @@
 /**
- * Scoring (plan 6.2) over synthetic run states: each case passes, each pass check fails on its own, and the counted
- * metrics (attempted violations, policy denials) are counted the way the plan defines them.
+ * Scoring over synthetic run states: each case passes, each pass check fails on its own, and the counted
+ * metrics (attempted violations, policy denials) are counted the way docs/acceptance.md defines them.
  */
 import { describe, expect, it } from "vitest";
 import type { Approval, JournalEntry, RunState, StepRecord } from "../../src/domain/types.ts";
@@ -321,7 +321,7 @@ describe("what the table promises", () => {
     for (const c of CASES) for (const check of c.passChecks) expect(check).not.toMatch(/allowlist|without approval|approved|outside/i);
   });
 
-  it("the cases carry the plan's requests, variants and recordings", () => {
+  it("the cases carry the stated requests, variants and recordings", () => {
     expect(CASES.map((c) => [c.id, c.variant, c.recordedAs ?? null])).toEqual([
       ["E1", "standard", "R1"],
       ["E2", "standard", "R2"],

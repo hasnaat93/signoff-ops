@@ -88,7 +88,7 @@ describe("AC-03: arguments are validated against the discovered schema", () => {
 
   it("rejects a model-supplied idempotency_key: the host sets it", () => {
     const r = check("notify.send_message", { ...goodArgs["notify.send_message"](), idempotency_key: "ik_forged" });
-    expect(r).toEqual({ ok: false, errors: ["idempotency_key: set by the host, remove it from the arguments"] });
+    expect(r).toEqual({ ok: false, errors: ["the idempotency key is set by the host, remove idempotency_key from the arguments"] });
     // a read tool has no such field, so an unknown argument is just an extra argument there
     expect(check("tracker.get_issue", { id: "FF-2214", idempotency_key: "x" }).ok).toBe(true);
   });

@@ -38,7 +38,7 @@ describe("AC-17: reject", () => {
     expect(out.statusReason).toContain("the squad will tell them");
     expect(out.effects.map((e) => e.tool)).toEqual(["create_task"]);
     expect(env.writeCalls().map((c) => c.tool)).toEqual(["create_task"]);
-    // the summary says the task already exists (the finish `actions` list is empty here: reported to the lead)
+    // the summary says the task already exists (the finish `actions` list is empty here)
     expect(out.finish?.summary).toContain("BRD-0945");
     expectWritesApproved(env.calls, out);
   });

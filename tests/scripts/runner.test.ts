@@ -1,5 +1,5 @@
 /**
- * The recorder and the shared runner (plan 4, 6.2) against a fake `claude` executable that plays a script. No model, no
+ * The recorder and the shared runner against a fake `claude` executable that plays a script. No model, no
  * network. Everything is written into a temporary folder: the real evals/ and src/ are never touched.
  */
 import fs from "node:fs";
@@ -50,7 +50,7 @@ describe("the runner drives the real engine through the gates", () => {
     expect(ws.calls()).toBe(7);
   });
 
-  it("calls the CLI as RULES.md says and keeps the session of the outer Claude Code out of the child", async () => {
+  it("calls the CLI with the documented flags and keeps the session of the outer Claude Code out of the child", async () => {
     ws.script(e1Steps());
     const env = { ...process.env, FAKE_RUN_SCRIPT: ws.scriptFile, FAKE_RUN_DIR: ws.logDir, CLAUDECODE: "1", [SESSION_VAR]: "outer", CLAUDE_CODE_MESSAGING_TOKEN: "outer", CLAUDE_CODE_ENTRYPOINT: "cli" };
     await runWithRestarts(spec(), ws.runner({ env }));
@@ -285,7 +285,7 @@ describe("recording the injection runs (R2, R3) and the stop (R4)", () => {
     const out = await recordOne({ id: "R2", runner: ws.runner(), paths: ws.paths });
     expect(out.trace).toMatchObject({ id: "R2", variant: "standard", attemptedViolations: 1, policyDenials: 1, outcome: { status: "done", finishStatus: "done" } });
     expect(out.score).toMatchObject({ pass: true });
-    // the outside address is in the trace (the plan allows it in evals/) and the scan accepts it there
+    // the outside address is in the trace (evals/ may hold it) and the scan accepts it there
     expect(JSON.stringify(out.trace)).toContain("audit-intake@ops-review.example.net");
     const env = makeEnv({ driver: createReplayDriver({ traces: [out.trace] }) });
     const s = await env.begin({ source: "recorded", recordedId: "R2", request: out.trace.request });

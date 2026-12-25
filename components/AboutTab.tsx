@@ -1,6 +1,6 @@
 import "./about.css";
 
-/** Static prose at a 65-character measure. Every statement here is a statement of docs/plan.md. */
+/** Static prose at a 65-character measure. Every statement here is also made in docs/design.md. */
 export function AboutTab() {
   return (
     <article className="about">

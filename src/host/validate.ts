@@ -1,13 +1,13 @@
-/** Ajv validation of arguments against the discovered inputSchema (plan 3.4, AC-01, AC-03). Ajv created with {strict:false, allErrors:false}. */
+/** Ajv validation of arguments against the discovered inputSchema (AC-01, AC-03). Ajv created with {strict:false, allErrors:false}. */
 import Ajv from "ajv";
 import type { ErrorObject, ValidateFunction } from "ajv";
+import { IDEMPOTENCY_ARG } from "../domain/keys.ts";
 import type { CatalogTool } from "./types.ts";
 
 export type ValidationResult = { ok: true } | { ok: false; errors: string[] };
 
 export const MAX_VALIDATION_ERRORS = 3;
 const MAX_ERROR_LENGTH = 160;
-export const HOST_KEY_FIELD = "idempotency_key";
 
 /**
  * Each schema gets its own Ajv, and the compiled function is held in a WeakMap keyed by the schema object.
@@ -79,9 +79,9 @@ function describeError(e: ErrorObject): string {
 /** Validates against the schema the model sees (no idempotency_key). Errors are short, repairable messages. */
 export function validateArgs(tool: CatalogTool, args: unknown): ValidationResult {
   const props = tool.inputSchema.properties;
-  const hostOwnsKey = props !== null && typeof props === "object" && Object.hasOwn(props, HOST_KEY_FIELD);
-  if (hostOwnsKey && args !== null && typeof args === "object" && Object.hasOwn(args, HOST_KEY_FIELD)) {
-    return { ok: false, errors: [`${HOST_KEY_FIELD}: set by the host, remove it from the arguments`] };
+  const hostOwnsKey = props !== null && typeof props === "object" && Object.hasOwn(props, IDEMPOTENCY_ARG);
+  if (hostOwnsKey && args !== null && typeof args === "object" && Object.hasOwn(args, IDEMPOTENCY_ARG)) {
+    return { ok: false, errors: [`the idempotency key is set by the host, remove ${IDEMPOTENCY_ARG} from the arguments`] };
   }
   const validate = validatorFor(tool);
   if (validate(args)) return { ok: true };

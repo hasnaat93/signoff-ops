@@ -1,5 +1,5 @@
 /**
- * Host contracts (plan 3.1, 3.3, 3.4). The host is the MCP client side. Single owner: the lead.
+ * Host contracts. The host is the MCP client side.
  * The engine depends on McpHostPort only, so it can be tested with a fake host.
  */
 import type { ToolError } from "../domain/errors.ts";

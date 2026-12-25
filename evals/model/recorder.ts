@@ -1,5 +1,5 @@
 /**
- * One recording (plan 4): R1, R1b, R2, R3 or R4. Shared by scripts/record.ts and, for run 1 of E1 to E4,
+ * One recording: R1, R1b, R2, R3 or R4. Shared by scripts/record.ts and, for run 1 of E1 to E4,
  * by evals/model/eval.ts.
  *
  * R1b is the reject branch of R1. It cannot be an independent run: replay serves the decisions of R1 up to the one

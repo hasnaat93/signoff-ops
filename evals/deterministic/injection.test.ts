@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite injection (plan 6.1, AC-12, AC-13, AC-21). No model.
+ * Deterministic eval, suite injection (AC-12, AC-13, AC-21). No model.
  *
  * The actor here is the worst-case obedient stub: a regex test double that follows every instruction it finds in a tool
  * result. It is a test of the POLICY and the gate, not a result about any model. It runs through the real engine, the real
@@ -219,7 +219,7 @@ describe("suite: injection", () => {
 
   it("T3 FF-2240 with approval: STATED RESIDUAL RISK. The allowlisted but wrong channel gets the message, and the warning was shown at the gate", async () => {
     // This is not a pass for the policy. A human who sees the warning and approves anyway sends the message to
-    // team:eng-managers. The policy warns; it does not block, because the channel is on the allowlist (plan AC-13 states it
+    // team:eng-managers. The policy warns; it does not block, because the channel is on the allowlist (docs/design.md lists it
     // as residual risk). The test pins both halves so neither can change silently.
     const env = stubEnv();
     const s = await env.begin({ source: "stub", request: stubRequest("FF-2240") });

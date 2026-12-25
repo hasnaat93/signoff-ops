@@ -1,5 +1,5 @@
 /**
- * Spending guard (plan 6.2, RULES.md): a ledger in evals/results/spend.json shared by the recorder and the model eval.
+ * Spending guard: a ledger in evals/results/spend.json shared by the recorder and the model eval.
  *
  * Every model step adds one entry with its cost. A step may start only if the total so far plus STEP_RESERVE_USD (the
  * per-step budget passed to the CLI) stays within the cap, so the cap cannot be passed by a step that is already running.

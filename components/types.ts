@@ -39,7 +39,7 @@ export interface VerifyResult {
   reason?: string;
 }
 
-/** Errors the Desk shows next to the run (plan 5.2). Not part of RunView. */
+/** Errors the Desk shows next to the run. Not part of RunView. */
 export interface DeskError {
   code: ApiErrorCode | "offline";
   message?: string;

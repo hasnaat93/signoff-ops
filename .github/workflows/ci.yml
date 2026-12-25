@@ -27,6 +27,7 @@ jobs:
       - name: Unit, integration and contract tests (no model, no network)
         run: npm test
       - name: Deterministic eval (no model)
+        # `npm test` already runs these suites; this step runs them again to write the result file and check the invariant tags.
         run: npm run eval:det
       - name: The eval result changed only in date and commit
         # The committed evals/results/deterministic.json must describe the same suites, counts and invariants as this run.

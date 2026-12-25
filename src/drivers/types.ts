@@ -1,4 +1,4 @@
-/** Driver contract (plan 3.7, 3.9). Single owner: the lead. */
+/** Driver contract. */
 import type { ContentBlock, DivergedInfo, DriverId, Message, RunState, Variant } from "../domain/types.ts";
 
 /** A tool as the model sees it. */

@@ -1,7 +1,7 @@
 /**
  * AC-17: the fixed workflow driver (no model). One test per branch, at driver level.
  *
- * The harness at the top is a small stand-in for the engine loop (which another worker is writing): it feeds the driver
+ * The harness at the top is a small stand-in for the engine loop: it feeds the driver
  * transcripts the way the engine builds them (assistant tool_use blocks, then one user message of tool_result blocks),
  * and executes the driver's calls against the REAL in-memory host and servers. Before each call runs it validates the
  * arguments against the discovered schema and evaluates the real policy, so a call the driver emits that would not
@@ -350,7 +350,7 @@ describe("AC-17: reject, edit and gate branches", () => {
     expect(body).toContain(`"${edited}"`);
     expect(body).toContain("route-planning");
     expect(body).not.toContain(proposed);
-    // the channel follows the team of the stored record (lead decision, wave 2), so the notice and its text agree
+    // the channel follows the team of the stored record (a design decision), so the notice and its text agree
     expect(input(log, "s6").channel).toBe("team:route-planning");
     expect((log.finish as Finish).status).toBe("done");
   });

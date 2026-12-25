@@ -1,5 +1,5 @@
 /**
- * GET /api/catalog (plan 3.4a, 5.2 Policy tab): the memoised discovered catalog plus the public policy.
+ * GET /api/catalog: the memoised discovered catalog plus the public policy.
  * The cache lives in instance.ts; the names below are kept so the run handler and older tests import from here.
  */
 import type { Policy } from "../host/policy-config.ts";

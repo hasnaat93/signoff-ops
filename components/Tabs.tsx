@@ -46,7 +46,6 @@ export function Tabs({ tabs, label = "Sections" }: { tabs: TabDef[]; label?: str
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids.join("|")]);
 
   function select(id: string) {

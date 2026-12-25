@@ -1,5 +1,5 @@
 /**
- * Deterministic eval, suite hash-binding (plan 6.1, AC-05). No model.
+ * Deterministic eval, suite hash-binding (AC-05). No model.
  * An approval is bound to the exact arguments. Every value change must void it (100%); reordering JSON keys or
  * whitespace between JSON tokens must not (0%).
  */

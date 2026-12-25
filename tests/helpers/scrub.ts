@@ -1,5 +1,5 @@
 /**
- * Scrub scanner (plan section 6, AC-21). Pure: takes files, returns findings. tests/scrub.test.ts feeds it the repo.
+ * Scrub scanner (AC-21). Pure: takes files, returns findings. tests/scrub.test.ts feeds it the repo.
  *
  * Generic rules run everywhere (CI included). Extra literal words (private name, machine user name) come from the
  * untracked file .scrub-extra and the env SCRUB_EXTRA; they are never written into a tracked file, so a finding for an
@@ -8,7 +8,7 @@
  * The allowlist is explicit and small:
  *  - the planted injection address and fake token: src/world/fixtures.ts, docs/, evals/, tests/ only;
  *  - the scanner's own pattern literals: src/domain/redact.ts, policy/policy.json, tests/scrub.test.ts,
- *    tests/helpers/scrub.ts, tests/domain/*.test.ts and docs/plan.md.
+ *    tests/helpers/scrub.ts, and tests/domain/*.test.ts.
  */
 
 export interface ScanFile {
@@ -43,7 +43,6 @@ const PATTERN_LITERAL_ALLOWED = (path: string): boolean =>
   path === "policy/policy.json" ||
   path === "tests/scrub.test.ts" ||
   path === "tests/helpers/scrub.ts" ||
-  path === "docs/plan.md" ||
   /^tests\/domain\/[^/]+\.test\.ts$/.test(path);
 
 interface Rule {

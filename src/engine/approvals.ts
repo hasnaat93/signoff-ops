@@ -157,7 +157,7 @@ export function reissue(approval: Approval, subject: ApprovalSubject, policy: Po
 }
 
 /**
- * The tamper rule, evaluated just before send (plan 3.2 step 4).
+ * The tamper rule, evaluated just before send.
  * @param approval the step's latest approval
  * @param currentArgsHash `argsHash()` of the arguments about to be sent
  * @param nowMs injected time

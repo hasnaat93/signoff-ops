@@ -166,6 +166,11 @@ export function checkProbeArgsSize(args: unknown): GuardResult {
 
 // ---- request check ----------------------------------------------------------------------------
 
+/**
+ * Rate-limit key: the first X-Forwarded-For entry. This is right only where the platform sets that header (Vercel does).
+ * Behind a proxy that appends to a client-supplied header a caller can pick its own key, and with no header all callers
+ * share one key. The bucket is per instance and best effort either way; the WAF rule is the real limit.
+ */
 function clientKey(req: Request): string {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded === null) return "unknown";

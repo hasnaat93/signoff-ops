@@ -1,12 +1,12 @@
 /**
- * The loop (plan 3.7): check limits, ask the driver, journal the step, run each call in order.
+ * The loop: check limits, ask the driver, journal the step, run each call in order.
  *
  * Per call: validate (Ajv) -> policy -> read: execute | write: stop at the gate. All calls of one model step get a step
  * record when the step starts. A step is "open" while the last message is the assistant message and a call is unanswered.
  * It stops only at a write gate (the remaining calls are answered "not executed") or when the run ends or hits a limit
  * (same answer), so an open step always waits on exactly one write.
  *
- * Host-local tools: host__submit_plan, host__load_workflow, host__finish (plan 3.6).
+ * Host-local tools: host__submit_plan, host__load_workflow, host__finish.
  */
 import { z } from "zod";
 import { fromModelName } from "../domain/types.ts";

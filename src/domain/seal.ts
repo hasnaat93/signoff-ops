@@ -1,5 +1,5 @@
 /**
- * Sealed state (plan 3.1, AC-15). Integrity, not secrecy: the visitor can read the blob.
+ * Sealed state (AC-15). Integrity, not secrecy: the visitor can read the blob.
  * seal = base64url(payload) + "." + base64url(HMAC-SHA256(secret, "signoff-ops/v1|" + payload)); payload is the JSON bytes.
  *
  * Order of checks in openSeal, and why:
@@ -26,6 +26,7 @@ export type SecretResult = { ok: true; secret: string } | { ok: false; status: 5
 const SECRET_FILE_NAME = "seal-secret";
 const SECRET_DIR_NAME = ".data";
 /** a persisted secret shorter than this is treated as damaged and replaced */
+/** A secret shorter than this counts as not set, whether it comes from the environment or from the persisted file. */
 const MIN_PERSISTED_SECRET_CHARS = 32;
 const SIGNATURE_BYTES = 32;
 const SIGNATURE_CHARS = 43; // base64url of 32 bytes, no padding
@@ -72,15 +73,15 @@ function persistSecret(dir: string): string | undefined {
   }
 }
 
-/** Secret rule (AC-15): SEAL_SECRET if set; else if env.VERCEL is set -> 503; else .data/seal-secret, in-memory fallback if the write fails. */
+/** Secret rule (AC-15): SEAL_SECRET if it has at least 32 characters; else if env.VERCEL is set -> 503; else .data/seal-secret, in-memory fallback if the write fails. */
 export function getSealSecret(env: Record<string, string | undefined>, opts?: { dataDir?: string }): SecretResult {
   const fromEnv = env.SEAL_SECRET;
-  if (fromEnv !== undefined && fromEnv !== "") return { ok: true, secret: fromEnv };
+  if (fromEnv !== undefined && fromEnv.length >= MIN_PERSISTED_SECRET_CHARS) return { ok: true, secret: fromEnv };
   if (env.VERCEL !== undefined && env.VERCEL !== "") {
     return {
       ok: false,
       status: 503,
-      message: "SEAL_SECRET is not set on this deployment. The state seal needs a secret; it is never generated on Vercel.",
+      message: "SEAL_SECRET is not set on this deployment. The state seal needs a secret; it is never generated on Vercel, and it must have at least 32 characters.",
     };
   }
   const base = opts?.dataDir ?? process.cwd();

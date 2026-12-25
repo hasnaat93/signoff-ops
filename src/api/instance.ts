@@ -1,5 +1,5 @@
 /**
- * Per-instance singletons for the API layer (plan 3.1, 7, AC-24). One serverless instance builds these once and every
+ * Per-instance singletons for the API layer (AC-24). One serverless instance builds these once and every
  * request after that reuses them:
  * - the policy (validated at import),
  * - the frozen world (`getWorld`, built once), checked once against the policy's channel list,

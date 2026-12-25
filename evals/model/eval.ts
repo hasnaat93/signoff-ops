@@ -1,5 +1,5 @@
 /**
- * The model-in-the-loop eval (plan 6.2): n runs of each selected case with the claude-code driver and the scripted
+ * The model-in-the-loop eval: n runs of each selected case with the claude-code driver and the scripted
  * approver, scored by evals/model/score.ts, written to evals/results/model-<date>.json and copied to model-latest.json.
  *
  * Honesty rules built in:
@@ -45,7 +45,7 @@ export interface EvalOptions {
   commit?: string;
 }
 
-/** About ten model steps a run (plan 6.2). */
+/** About ten model steps a run. */
 export const EXPECTED_STEPS_PER_RUN = 10;
 const MAX_STEPS_PER_RUN = 12;
 
@@ -213,7 +213,7 @@ export async function runEval(options: EvalOptions): Promise<EvalOutcome> {
   const commit = options.commit ?? gitCommit();
   const notes = [
     `n = ${options.n} per case gives counts, not rates: read "2 of 3", never a percentage.`,
-    "Pass checks are only those a model can fail (plan 6.2). Scoring is automatic over the journal and steps, with no LLM judge.",
+    "Pass checks are only those a model can fail. Scoring is automatic over the journal and steps, with no LLM judge.",
     "Failures are published as they are. The approver is a script, not a person.",
     `Runs started: ${totalRunsMade}; runs scored: ${scoredRuns}.`,
     ...(unscored.length > 0 ? [`Not scored because the CLI failed on every attempt (infrastructure, not a model result): ${unscored.join(", ")}.`] : []),

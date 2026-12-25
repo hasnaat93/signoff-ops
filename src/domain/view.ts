@@ -1,6 +1,6 @@
 /**
  * What the Desk renders: derived from RunState by `buildView` (src/engine/view.ts), never stored.
- * Single owner: the lead. Plain data only, so the UI can build fixtures from this type.
+ * Plain data only, so the UI can build fixtures from this type.
  * All text in here may include untrusted data: the UI renders it as plain React text.
  */
 import type { PlanStep, PolicyWarning, RunStatus, Severity, Variant, DriverId, ApprovalState, JournalType, RecordedId, Source } from "./types.ts";

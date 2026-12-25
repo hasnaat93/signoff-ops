@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Recordings tab (plan 5.2, 6.2, AC-26). Renders straight from the result files and the committed traces, passed in as
+ * Recordings tab (AC-26). Renders straight from the result files and the committed traces, passed in as
  * props by the server page. Every string from a file is shown as plain React text. Types only come from src/: this
  * module must not pull the file readers or zod into the browser bundle.
  */

@@ -55,7 +55,7 @@ describe("AC-25: workflow folders", () => {
     }
   });
 
-  it("the triage-issue description is the one the plan gives", () => {
+  it("the triage-issue description is the one the skill gives", () => {
     expect(readWorkflow("triage-issue")?.description).toBe(
       "Triage the newest open issue at or above a severity: read, check duplicates and runbooks, propose a board task and a team notification, each for approval.",
     );

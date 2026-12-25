@@ -1,4 +1,4 @@
-/** The notify MCP server (plan 3.4). Built with the official SDK (McpServer.registerTool, zod input schemas). serverInfo.title ends with "(simulated)". */
+/** The notify MCP server. Built with the official SDK (McpServer.registerTool, zod input schemas). serverInfo.title ends with "(simulated)". */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {

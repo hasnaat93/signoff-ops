@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Policy tab (plan 3.3, 5.2). Shows the tool catalog as the host discovered it, the policy limits, and the Probe: the
+ * Policy tab. Shows the tool catalog as the host discovered it, the policy limits, and the Probe: the
  * visitor names a tool and types arguments, and the real validator and policy answer. Reads run on the synthetic data.
  * Writes never execute from the probe.
  *

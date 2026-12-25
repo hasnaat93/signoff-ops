@@ -1,5 +1,5 @@
 /**
- * Turns a finished (or paused) run into the decisions a trace stores (plan 4, `TraceDecisionSchema`).
+ * Turns a finished (or paused) run into the decisions a trace stores.
  * The recorder (scripts/record.ts) uses it on a run that this repo's own loop produced with a real model driver; the
  * integration tests use it on a run of the fixed workflow to prove that what is recorded replays to the same outcome.
  *

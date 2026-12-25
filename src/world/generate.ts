@@ -1,5 +1,5 @@
 /**
- * Seeded world generator (plan 3.5). Counts and traps are pinned by tests/world.
+ * Seeded world generator. Counts and traps are pinned by tests/world.
  * Quotas are built first and shuffled after, so the pinned counts hold for every seed.
  * Text comes from fragment tables in this file: no model, no download. Dates derive from WORLD_NOW_ISO.
  */

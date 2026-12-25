@@ -1,5 +1,5 @@
 /**
- * World data shapes and the effects ledger (plan 3.4a, 3.5). Single owner of the shapes: the lead.
+ * World data shapes and the effects ledger.
  * WorldData is generated once per instance by generateWorld(seed), deep-frozen and reused.
  * The ledger is the simulated service's record: servers read it to answer reads and to dedupe writes.
  */

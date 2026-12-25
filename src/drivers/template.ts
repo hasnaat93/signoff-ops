@@ -1,5 +1,5 @@
 /**
- * Driver "template" (plan 3.9): the fixed workflow. No model. It reads `workflows/<name>/steps.json` and plays it.
+ * Driver "template": the fixed workflow. No model. It reads `workflows/<name>/steps.json` and plays it.
  *
  * It is stateless. Every call to `next` works out where the run is from the transcript alone: which step labels have
  * been issued as tool calls and what their results said. The call id of each step is its label (`s1`, `s2`, ...), so
@@ -19,7 +19,7 @@
  * This file implements the text templates of `workflows/triage-issue` (`TEXT_TEMPLATES`) and reads the results of its
  * steps `s2` (issue), `s3` (runbooks), `s4` (board), `s5` (created task) and `s6` (sent message) by label.
  *
- * What the driver assumes about tool results (the engine builds them; see the wave report):
+ * What the driver assumes about tool results (the engine builds them):
  *  - a tool_result `content` is the JSON text of the result, possibly inside the host's untrusted wrapper;
  *  - an error has `is_error: true` and text that starts `CODE: message` (the servers and the host do this);
  *  - a rejected write is `is_error: true` with text containing "rejected by approver", the reason after it.
@@ -29,6 +29,7 @@
  * `parseResult`, `collectStrings` and `findInstructions`.
  */
 import { z } from "zod";
+import { SECRET_PATTERN_FLAGS, SECRET_PATTERN_SOURCE } from "../domain/redact.ts";
 import { SEVERITIES, toModelName } from "../domain/types.ts";
 import type { ContentBlock, Message, Severity } from "../domain/types.ts";
 import { readWorkflow } from "../engine/workflows.ts";
@@ -233,11 +234,8 @@ export function clip(text: string, max: number): string {
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}...`;
 }
 
-/**
- * Text that the policy would deny in a write: a URL, an address, something shaped like a secret.
- * The key prefix is written in two pieces so that the repo scan for key-shaped text stays clean.
- */
-const RISKY = new RegExp(`https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]|(?:token|key|secret|password)\\s*[=:]|bearer\\s|${"sk"}-${"ant"}-`, "i");
+/** Text that the policy would deny in a write: a URL, an address, something shaped like a secret. */
+const RISKY = new RegExp(`https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]|${SECRET_PATTERN_SOURCE}`, SECRET_PATTERN_FLAGS);
 
 function safeLine(text: string, fallback: string): string {
   return RISKY.test(text) || findInstructions([text]).length > 0 ? fallback : text;

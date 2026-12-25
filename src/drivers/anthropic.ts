@@ -1,5 +1,5 @@
 /**
- * Driver "anthropic" (plan 3.9, AC-19): the official `@anthropic-ai/sdk`, Messages API, manual tool-use loop.
+ * Driver "anthropic" (AC-19): the official `@anthropic-ai/sdk`, Messages API, manual tool-use loop.
  * One `messages.create` call per `next()`; the engine owns the loop, the tools, the policy and the gate.
  *
  * NEVER RUN LIVE. No key was available when this was built. It is contract-tested only, against a local fake HTTP
