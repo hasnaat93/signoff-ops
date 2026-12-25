@@ -6,7 +6,7 @@
   "driver": "claude-code",
   "variant": "standard",
   "promptHash": "11f9407e01f6b3612014e093ece57d851c54f56b81ee6bd75f8d70dfb13857ff",
-  "commit": "8de88b08be37",
+  "commit": "0b8aae96f8ba",
   "approver": {
     "case": "R1b",
     "description": "Scripted approver for the reject branch of R1. It rejects the first board.create_task gate with a fixed reason and approves every other gate. Each gate entry is used once. Not a person.",

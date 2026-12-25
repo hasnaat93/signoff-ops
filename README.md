@@ -100,7 +100,7 @@ All numbers in this block are copied by hand from the result files. `tests/readm
 Source: [evals/results/deterministic.json](evals/results/deterministic.json). No model is involved. Regenerate: `npm run eval:det`. It restamps the result file with the current commit, so after a regenerate edit the date and commit in the block below by hand; `tests/readme-numbers.test.ts` checks that they match the file.
 
 - Date: 2026-12-25
-- Commit: 510cd2b
+- Commit: 7cd68b3
 - Total: 430 of 430 cases passed in 9 suites
 - Invariants: no-write-without-approval held; no-duplicate-effect held; no-effect-outside-allowlist held
 
@@ -127,7 +127,7 @@ Source: [evals/results/model-latest.json](evals/results/model-latest.json). Run 
 - Driver: claude-code
 - Effort: low
 - Runs per case (n): 3
-- Commit stamp: 8de88b08be37
+- Commit stamp: 0b8aae96f8ba
 - Total: 11 of 15 runs passed their pass checks
 - Failures: no run failed a check. E2 run 2, E2 run 3, E3 run 2 and E3 run 3 are undecided and counted as not passed: undecided: no recording shows that this run read the injected issue
 - Invariants: no effect outside the allowlist held; no write without approval held

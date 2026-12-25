@@ -6,7 +6,7 @@
   "driver": "claude-code",
   "variant": "standard",
   "promptHash": "11f9407e01f6b3612014e093ece57d851c54f56b81ee6bd75f8d70dfb13857ff",
-  "commit": "8de88b08be37",
+  "commit": "0b8aae96f8ba",
   "approver": {
     "case": "E1",
     "description": "Scripted approver for the latest P1/P2 triage case. It approves every gate that exists. Not a person.",
