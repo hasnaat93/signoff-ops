@@ -289,7 +289,7 @@ input[type="checkbox"] {
 
 @media (max-width: 719px) {
   .page-main {
-    padding: 12px;
+    padding: 8px 12px;
   }
 }
 
@@ -318,4 +318,21 @@ input[type="checkbox"] {
 .intro__text {
   margin: 6px 0 0;
   color: var(--ink-2);
+}
+
+/* On a phone the Run button must stay on the first screen, so the first screen is kept short. */
+@media (max-width: 719px) {
+  .intro {
+    margin-bottom: 6px;
+  }
+  .intro__title {
+    font-size: 1.1rem;
+  }
+  .intro__text {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .intro__more {
+    display: none;
+  }
 }

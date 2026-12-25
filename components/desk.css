@@ -1125,3 +1125,19 @@
 .preview-note .muted {
   color: var(--ink-2);
 }
+
+/* Phone: tighter source buttons and lines, so the Run button stays on the first screen at 360 x 740. */
+@media (max-width: 719px) {
+  .seg__text {
+    min-height: 34px;
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+  .sources__line {
+    margin: 6px 0 2px;
+    font-size: 14px;
+  }
+  .sources__model {
+    font-size: 12px;
+  }
+}

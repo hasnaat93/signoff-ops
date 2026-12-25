@@ -34,6 +34,9 @@
 }
 
 @media (max-width: 719px) {
+  .tabs__list {
+    margin-bottom: 6px;
+  }
   .tabs__tab {
     padding: 0 12px;
   }

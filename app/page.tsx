@@ -18,9 +18,11 @@ export default function Page() {
       <section className="intro" aria-label="What this is">
         <h1 className="intro__title">An agent drafts. A person signs off every write.</h1>
         <p className="intro__text">
-          Maya, on call at the invented carrier Fernhill Freight, asks an agent to triage a bug. It reads freely. Each write to the tracker,
-          the board and the squad chat stops at a slip that shows the exact arguments, and nothing is sent until you approve, edit or reject
-          it. Press Run on the Desk to start with a recorded run.
+          Maya, on call at the invented carrier Fernhill Freight, asks an agent to triage a bug.{" "}
+          <span className="intro__more">
+            It reads freely. Each write to the tracker, the board and the squad chat stops at a slip that shows the exact arguments, and
+            nothing is sent until you approve, edit or reject it. Press Run on the Desk to start with a recorded run.
+          </span>
         </p>
       </section>
       <Tabs
