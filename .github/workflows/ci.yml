@@ -1,5 +1,7 @@
 name: CI
 
+# No secrets, no model, no network service, no deploy. The smoke runner starts `next start` itself with a throwaway
+# SEAL_SECRET and stops it by process id. Chrome is the one preinstalled on the runner; no browser is downloaded.
 on:
   push:
     branches: [main]
@@ -18,17 +20,30 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Install from the lockfile
+        run: npm ci
       - name: Type check
         run: npm run typecheck
       - name: Unit, integration and contract tests (no model, no network)
         run: npm test
       - name: Deterministic eval (no model)
         run: npm run eval:det
+      - name: The eval result changed only in date and commit
+        # The committed evals/results/deterministic.json must describe the same suites, counts and invariants as this run.
+        # Only the "date" and "commit" lines may differ.
+        run: |
+          changed=$(git diff -U0 -- evals/results/deterministic.json | grep -E '^[+-] ' | grep -vE '^[+-] +"(date|commit)":' || true)
+          if [ -n "$changed" ]; then
+            echo "evals/results/deterministic.json differs from the committed file beyond date and commit:"
+            echo "$changed"
+            echo "Run npm run eval:det locally and commit the result."
+            exit 1
+          fi
       - name: Build
         run: npm run build
       - name: Build output tests
         run: npm run test:build
-      - name: Browser smoke (Chrome headless against next start)
-        # smoke-run.mjs starts next start with a throwaway SEAL_SECRET, runs the smoke at 1280 and 360 px, and stops the server.
+      - name: Browser smoke (installed Chrome against next start)
+        # smoke-run.mjs starts next start on a free port with a random SEAL_SECRET, runs the smoke at 1280 and 360 px,
+        # and stops the server it started.
         run: npm run smoke:run

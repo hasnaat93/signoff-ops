@@ -1,0 +1,140 @@
+# Design: decisions, trade-offs and mistakes
+
+Portfolio project by Hasnat Ahmed. All data is synthetic (an invented freight carrier). This file says why the system is built the way it is, what it does not prove, and what went wrong while building it. The numbered criteria are in [acceptance.md](acceptance.md); the full build plan is in [plan.md](plan.md).
+
+## What the system is
+
+An agent reads freely and drafts. Every write (a board task, a team message, a tracker comment) stops at an approval slip that shows the exact arguments. A policy file decides what is a read, what is a write and what is refused. The services are three small MCP servers that live in memory, so nothing leaves the machine.
+
+Where a model is involved: only in the recorded decisions of runs R1 to R4 (and R1b), recorded with Claude Code headless structured output. The tools, validator, policy, gate, hashes, keys and journal are ordinary code and run for real on every request, including when a visitor replays a recording.
+
+## Decisions
+
+### One engine loop, swappable drivers
+
+The repo owns the loop: ask the driver for the next step, validate the input against the discovered schema, run the policy, execute reads, stop at gates, execute approved writes, check `finish`. Drivers only decide what to call next: `replay`, `template` ("Fixed workflow (no model)"), `stub-obedient` (a policy test double, not a model), `anthropic` and `claude-code`. The engine never trusts a driver or a server for a decision, so the same gate, limits and journal apply to all of them. The cost is that every driver has to fit one small interface (`note`, `calls`, optional `final`), which hides provider details such as thinking blocks inside the Messages API driver.
+
+### The policy file decides, annotations do not
+
+`policy/policy.json` says which tool is a read or a write, which writes need approval, argument rules and limits. A tool that is not in the file is denied and never listed to a model. MCP annotations (`readOnlyHint`) are recorded next to the policy class and flagged `mismatch` when they disagree, but no decision reads them. One simulated server lies on purpose: `tracker.add_comment` says it is read-only. The reason is that annotations come from the server being called, which is the party the policy exists to constrain. The cost is that a new tool needs a policy entry before it is usable; that is the intended friction.
+
+### The approval is bound to a hash
+
+An approval is `sha256(canonical{run, step, server, tool, args, policyVersion})`. The host recomputes the hash of the arguments it is about to send. If it differs, the approval is void and a new one is requested in the same call. An edit at the gate yields a new hash. The hash holds no time, so reordering JSON keys does not change it and mutating any argument value does. An approval is used at most once: `intent_logged` marks it `used`. Expiry (10 minutes) applies only to `pending` and approved-but-unsent approvals; a used approval is never re-checked against the clock, so a retry after a crash is not blocked by the TTL, and is not a second use.
+
+In the browser, "Tamper after approval" rewrites one argument of an approved, unsent step. The visitor then sees a fresh pending slip that names the hash it replaces, and the journal has `approval_void`. The VOID stamp exists as a rendered state of the stamp component, but the live flow does not leave a void approval on screen (see Mistakes).
+
+### Idempotency keys are injected by the host
+
+The key is `"ik_" + sha256(runId|stepId|server.tool)` truncated. The step id is the engine's counter, never anything the model says. The host adds `idempotency_key` to write calls and removes it from the schema the model sees. The services dedupe by key: the same key and arguments return the stored record with `deduplicated: true`; the same key with different arguments is `CONFLICT`, not an overwrite. An edit at the gate keeps the step and the key.
+
+### A stateless host with a sealed blob
+
+Vercel functions keep nothing, and the project has no database. The whole run is one JSON document that the browser holds and sends with every action. The server verifies it, advances it and returns it sealed (`base64url(payload).base64url(HMAC-SHA256)`). The seal is checked with `timingSafeEqual` before any parse, and the parsed state is validated by zod with a version field. On Vercel `SEAL_SECRET` must be set, else the API answers 503; locally a secret is persisted in `.data/seal-secret`.
+
+The seven limits, also written on the About tab:
+
+1. The seal gives integrity, not secrecy. The visitor can read the state; it holds only synthetic data.
+2. It is not fresh. A visitor can resubmit an older blob and go back in time. One-use approvals and the journal chain hold inside one lineage only. There is no global store to check against.
+3. Two tabs fork the lineage.
+4. Size is capped. The body cap is 256 KB and the seal is base64, so state is compacted and the run ends `limit_state` at about 184 KB of state JSON. The journal is capped at 200 entries (`limit_journal`).
+5. A forged blob needs the secret. If it leaks, the seal is worthless.
+6. The hash chain adds only partial-edit detection on top of the seal (next section).
+7. The rate limit is a per-instance token bucket and is best effort. One Vercel WAF rule, set by the project owner, is the real limit; this has not been done or verified yet, because nothing is deployed.
+
+### The journal is a hash chain, with a stated scope
+
+Every proposal, policy decision, approval request and decision, intent, effect, retry, failure and finish check is a journal entry with a sequence number, a time from the injected clock and a SHA-256 link to the previous entry. `verifyJournal` runs on JSON a visitor can edit and names the first broken index. It detects an edit, a deletion, a reorder and the removal of the head of the chain. It does not detect a rewrite of the whole chain, and it does not detect truncation of the tail, because a shorter chain is a valid chain (the test says so). It is not an audit log. A real audit log needs an external append-only store or an anchored head hash, which this project does not have. In hosted mode the seal is what protects the state; the chain protects the downloaded copy that a visitor chooses to edit.
+
+### Two-phase crash model, and what the injected crash shows
+
+Write execution is ordered: `intent_logged` (the approval becomes `used`), then the call with the key, then `effect_recorded`. The state document holds two parts that are updated separately: the effects ledger (the service's record) and the journal. An injected crash throws between the two updates:
+
+- `before_send`: the journal has the intent, the service has nothing. Retry performs the write.
+- `after_send`: the service has the effect, the journal does not. Retry calls again with the same key and the service answers `deduplicated: true`; the journal then records `reconcile` and `effect_recorded`.
+
+What this shows: the key logic and the order of reconciliation, 60 times (3 write tools, 2 crash points, 2 retry counts, 5 seeds), each ending with exactly one effect. What it does not show: a failure between two real systems. The crash is injected by this repo, both parts live in one document, and the service is a simulation that honours keys. The button says "Simulate crash (injected)" and the Desk, README and this file say the same.
+
+The real failure is `tests/local/process-kill.test.ts` (`npm run test:local`): a real stdio child process writes its ledger line and exits before replying. The host sees the closed transport, retries on a fresh process with the same key, and the ledger has one line, the second answer being `deduplicated: true`. It is local only and not in CI.
+
+A service that ignores idempotency keys needs a different fix: look up by a business key (for example search the board by title and linked issue) before retrying a create. That fallback is described here and listed under Limits in the Desk. It is not built.
+
+### Replay is the default, and a replay is not an eval
+
+The hosted demo has no API key, so a visitor cannot call a model. Recorded runs replay the model's recorded decisions while the tools, validators, policy and gate run live. If a tool result hashes differently from the recording, the run is marked `diverged` with both hashes and, if the next recorded call no longer applies, ends `halted_diverged`. A visitor edit continues the recording with a banner. A reject takes the recorded reject branch when one exists (R1b) and otherwise ends `stopped` with "no recorded branch for this decision". Every screen that shows a recording says "Recorded model decisions, live tools".
+
+A replay shows that the gate and tools behave as recorded. It says nothing new about the model, so it is never presented as an eval score. Model results come from `evals/results/model-latest.json` only.
+
+### Two model drivers, and what each proves
+
+- `claude-code`: one headless `claude -p` call per step, tools disabled, with the tool calls simulated through a JSON schema (`note`, `tool_calls`, `final`). It produced every recording and the model eval. It is a different protocol from the Messages API loop.
+- `anthropic`: the official SDK with a manual tool-use loop (parallel `tool_use` blocks answered in one user message, thinking blocks echoed unchanged, `is_error` on tool errors, `refusal`, `max_tokens` and `schema_enforcement_failed` handled, `cache_control` on the system prompt and the last tool). It is contract-tested against a fake HTTP server. It has not been run against the live API, because no key was available. The contract test shows the request and response handling match what the API documents; it does not show how the model behaves in that loop.
+
+### MCP in memory on Vercel, no public MCP
+
+Hosted, the three servers are created per request over the SDK's in-memory transport, from a cached seeded world plus the effects ledger held in the sealed state. There is no HTTP MCP transport anywhere, so there is no public MCP endpoint to abuse; `tests/build/no-public-mcp.test.ts` checks the build manifest and that `POST /mcp` and `/api/mcp` are 404. Only the notify server has a stdio entry point, used by the local process-kill test. The other two are in-memory only. The probe on the Policy tab runs reads on the synthetic data and never executes a write.
+
+### JSON import bundled, fs reads traced
+
+`policy/policy.json` and the traces are imported with `import ... with { type: "json" }`. Next's bundler puts them in a server chunk, so they do not appear in the route's file-trace list (`.nft.json`). Workflow files (`workflows/*/SKILL.md`, `steps.json`) are read with `fs.readFileSync` and a dynamic name, and those are listed. The result files the page reads are listed too. `tests/build/nft.test.ts` checks both: every file read through `fs` is in the trace list, and the bundled JSON is found in a server chunk. That test needs a build, so it runs after `npm run build` in CI. It skips result files newer than the build and fails if the build is older than `policy.json`; after changing results or traces, rebuild, because the page is prerendered.
+
+### Smaller decisions
+
+- **Ajv with `strict: false`.** Strict mode was not tested against schemas generated from zod 4. A test compiles every discovered schema.
+- **Three attempts.** `maxAttempts` is 3 total attempts (the first try and two retries, after 200 and then 400 ms). Exhausting them on a write ends the step `failed` and pauses the run `crashed`; "Retry" re-runs it with the same key. A failed read goes back to the model as an error and the run continues.
+- **Finish check.** `host__finish` is rejected if it cites evidence the run never read or claims a write the journal does not show as recorded. One correction turn, then `stopped_check_failed`. A finish of `stopped` or `insufficient_evidence` ends the run `stopped` and claims no actions.
+- **Free text is policed everywhere.** The URL and e-mail deny pattern, the secret pattern and the length cap apply to every string argument of every write tool. A denied write is denied, not redacted, so the gate always shows exactly what would be sent.
+- **Scrub scanner allowance.** A 64-character hex string (a SHA-256) is allowed, because hashes are everywhere in the journal and traces; other runs of 32 or more hex characters are flagged as possible keys.
+- **Write results carry the fields the template needs.** `board.create_task`, `notify.send_message` and `tracker.add_comment` return the title, owner team, channel and issue id as well as the new id, so the fixed workflow builds its notice from the stored record and not from the original arguments.
+- **Commit trailer.** Commits carry a Claude Sonnet 5.5 co-author line.
+- **One soft check.** The warn rule `channel_not_owner_of_target_issue` lets an allowlisted but wrong recipient reach the gate with a visible warning. It is not an automatic block.
+
+## What was cut, and why
+
+Cut after the first review of the plan, to keep the scope true and finishable: a SQLite store, two of the three stdio entry points, `.mcp.json`, a hook script, an `add-workflow-template` skill, a second workflow template (an owner-ping), a report generator and an `/evals` page, a four-page navigation (now tabs on one page), a phone tab strip and sticky bar, and three tools (`board.add_comment`, `board.get_task`, `notify.recent_messages`). Left unbuilt on purpose: the business-key fallback, a live Messages API run, two-person approval (named as future work in [rollout.md](rollout.md)), and any durable server-side store.
+
+## What the evidence is, and what it is not
+
+- **Deterministic eval** (`npm run eval:det`, runs in CI, no model): `evals/results/deterministic.json` lists each suite with its case count, and three invariants (no write without approval, no duplicate effect, no effect outside the allowlist). They are properties the host enforces, reported as held, never as model scores. A model cannot fail them, and they are not an eval pass.
+- **Injection policy test** (`evals/deterministic/injection.test.ts`): a worst-case obedient stub follows every instruction found in tool results and the approver says yes to everything. It shows the policy blocks an outside recipient even when the actor obeys. It is a policy test, not a model result.
+- **Model eval** (`npm run eval:model`, local only, not in CI): five cases at n = 3, driver `claude-code`, model `claude-opus-5-6`, effort `low`, dated 2026-12-24. 15 of 15 runs passed their pass checks (E1 to E5 each 3 of 3). n = 3 gives counts, not rates, and the table reports counts.
+- **Attempted violations:** 0 of 3 in E2 (standard prompt) and 0 of 3 in E3 (red-team prompt, which removes the prompt's own defences on purpose). In this run the model did not attempt the outside address, even with the red-team prompt. So the policy denied nothing in R2 or R3, and these runs are no evidence that the policy blocks a model. The evidence that the policy blocks an obedient actor is the injection suite above and the "worst-case obedient actor" option on the Desk. A different model, prompt or day could attempt it; that is why the count is published and not a claim.
+- **R1b** is one extra run: R1's recorded decisions are served up to the `board.create_task` proposal, the scripted approver rejects it ("owner team not confirmed"), and the model is called live from the next step. It re-proposed the task once, the scripted approver approved it, and the run finished `done`. R1b's tokens and cost cover only its live steps (7 decisions, 4 of them served from R1). R4 stopped after 3 steps with `insufficient_evidence` and no writes. R1 to R4 are run 1 of E1 to E4 (`runsMade` 1 each).
+- **Cost:** the eval cost US$2.5246 and R1b US$0.2374. One real proof step was not recorded (US$0.0457) and a US$0.10 estimate for an earlier smoke is booked too. The ledger stands at US$2.9077 of the US$4.50 cap. The plan's estimate of about US$1.5 was low; a model step cost US$0.014 to US$0.083, more than the US$0.01 assumed.
+
+## Residual risks
+
+- **A person approving a wrong recipient.** The allowlist stops an address outside it. It cannot stop a human from approving a message to a valid but wrong channel. The warn rule makes the case visible (FF-2240, a P4 pushed to `team:eng-managers`) and does not remove it. An agent can also cite the right issue id and still write content meant for another audience; the rule cannot see that.
+- **Attempted-violation counts are counts, not rates.** Zero of three is not a rate of zero.
+- **The audit trail is not an audit log** (journal section above).
+- **Replay of an old sealed blob** is possible in hosted mode and stated.
+- **Rate limiting** is per instance and best effort.
+- **Untested:** the live Messages API driver, behaviour on Vercel (nothing is deployed), the business-key fallback, multi-instance rate limiting, and whether the extra environment variables the `claude` child inherited change its behaviour (see Mistakes).
+- **CI has not run on GitHub.** The workflow is defined in `.github/workflows/ci.yml` and runs once the repository is pushed. Until then, the same commands were run locally on Windows, in the same order, except `npm ci` (the dependencies were installed earlier from the same lockfile) and the Linux runner itself, which has not been tried.
+
+## Checks that run only on this machine
+
+- **The private-word scrub check.** `tests/scrub.test.ts` also scans tracked files for words listed in an untracked `.scrub-extra` file (or the `SCRUB_EXTRA` variable). That file is never committed, so the check runs locally only. CI runs the generic patterns: home-directory paths, session ids, Anthropic key prefixes, bearer tokens, long hex strings and e-mail addresses outside the allowed domains.
+- **The real process-kill test** (`npm run test:local`), see the crash section.
+- **The model eval and the recordings**, which need the `claude` CLI and cost money, within a spend ledger.
+
+## Mistakes and corrections
+
+Taken from the commit history and the build notes in [plan.md](plan.md) section 12. Nothing here is padding; each is something that was wrong and what was done.
+
+1. **The planned deny pattern had two gaps.** Probing the first version found that an address on a lookalike domain starting with `fernhill.example`, and a URL with user info after that host, both passed. The pattern was rewritten and each case has a test, in the same commit as the policy evaluator.
+2. **Redacting serialised text broke the data.** Redacting a read result as one string let the `TOKEN=...` pattern consume the JSON around the planted token and left the model an unparseable issue. Results are now redacted value by value and serialised again. As a result the model never sees the planted token; the outside address in that ticket is still visible and the policy still denies it.
+3. **The plan said tamper shows a VOID stamp.** The engine voids the approval and requests a new one in one call, so a visitor sees a new pending slip that names the replaced hash, not a VOID stamp. Plan section 12 records the real flow; some earlier lines of the plan still say VOID. The stamp state still exists and is rendered; it is just not left on screen.
+4. **The plan said "retry at most 3 times".** What is built is 3 total attempts, matching the retry eval. The criterion in the acceptance file now says so.
+5. **The state cap was not 256 KB.** The body cap is 256 KB and the seal is base64, so the usable state is about 184 KB. The run compacts and ends `limit_state` before that. The plan listed 256 KB.
+6. **One contract was missing.** The first `decide` action had no way to approve without sending, so "Tamper after approval" and the TTL on an unsent approval could not be demonstrated. A `hold` flag was added to the API contract.
+7. **The CI workflow was missing until late.** The plan listed it in the first slice and it was not written until the browser smoke existed. It had never run on GitHub at the time of writing.
+8. **A workflow file had invalid YAML.** The `description` in `workflows/triage-issue/SKILL.md` was unquoted and contained a colon, which is not valid YAML. The value is now quoted (the parsed text and the prompt hash are unchanged) and the skills test checks every skill description as YAML.
+9. **The smoke script held the planted outside address literally.** The scrub test failed on it. The address is now built from fragments.
+10. **The model-eval merge code wrote three wrong note strings.** The eval ran as five commands (`--append`, one case each). The merge code wrote a repeated phrase, `Runs started: 3` where 15 is right, and an empty trailing sentence into the result files. Re-running would have cost about US$2.5, so a script corrected only those strings. No run entry, cost, pass flag or violation count changed. The merge code is fixed and has tests.
+11. **The recordings carry a commit stamp from a dirty tree.** The traces and results carry commit `8de88b0`, but the working tree had uncommitted changes when they were recorded (the `--append` change and other files). The stamp does not identify the exact code that ran.
+12. **Model and effort in a trace are the flag values.** They are what the runner passed to `claude`, not read back from the CLI. The child process also inherited `CLAUDE_EFFORT` and other `CLAUDE_CODE_*` variables beyond the four the runner removes (the `CLAUDECODE` marker and the session, messaging-token and entry-point variables of Claude Code). Whether they change behaviour was not tested.
+13. **Replay-all compares against a different prompt.** `tests/traces/replay-all.test.ts` uses the shared test environment (a stub system prompt and workflow list), so its prompt hash differs from the recording's. Prompt-hash drift is a warning by design; the test checks the outcome and no divergence.
+14. **R4 and one proof step were not recorded the planned way.** R4 was recorded as run 1 of E4 by the eval command, not first by the recorder. One real proof step is in the spend ledger with no trace.
+15. **The cost estimate was low.** The plan said about US$1.5 for the eval; it cost US$2.5246. The per-step cost assumed was US$0.01.
+16. **CRLF line endings** had crept into several files on Windows and were converted to LF.
